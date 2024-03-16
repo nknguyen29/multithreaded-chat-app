@@ -1,7 +1,7 @@
 package fr.utc.sr03.chatapp.server;
 
-import java.net.ServerSocket;
-import java.net.Socket;
+import java.net.*;
+import java.io.*;
 import java.util.logging.*;
 
 public class Server
@@ -23,9 +23,18 @@ public class Server
     {
         try {
             ServerSocket serverSocket = new ServerSocket(PORT);
-            System.out.println("Server is running on port " + PORT + "...");
-        } catch (Exception e) {
-            LOGGER.log(Level.SEVERE, "Error in the server: " + e.getMessage(), e);
+            System.out.print("Serveur en écoute sur le port " + PORT);
+            System.out.println(" à l'adresse " + serverSocket.getInetAddress().getHostAddress());
+            System.out.println("[CTRL+C pour arrêter le serveur]");
+        } catch (BindException e) {
+            // LOGGER.log(Level.SEVERE, "Adresse déjà utilisée: le port " + PORT + " est déjà utilisé par un autre processus.", e);
+            System.out.println("Adresse déjà utilisée: le port " + PORT + " est déjà utilisé par un autre processus.");
+        } catch (SecurityException e) {
+            // LOGGER.log(Level.SEVERE, "Accès refusé: le port " + PORT + " est protégé par un pare-feu.", e);
+            System.out.println("Accès refusé: le port " + PORT + " est protégé par un pare-feu.");
+        } catch (IOException e) {
+            // LOGGER.log(Level.SEVERE, "Erreur lors de la création du serveur: " + e.getMessage(), e);
+            System.out.println("Erreur lors de la création du serveur");
         }
     }
 
@@ -44,13 +53,14 @@ public class Server
         try {
             port = Integer.parseInt(args[0]);
         } catch (NumberFormatException e) {
-            // System.out.println("Argument invalide: l'argument <port> doit être un entier.");
-            LOGGER.log(Level.SEVERE, "Argument invalide: l'argument <port> doit être un entier.", e);
+            System.out.println("Argument invalide: l'argument <port> doit être un entier.");
+            // LOGGER.log(Level.SEVERE, "Argument invalide: l'argument <port> doit être un entier.", e);
             System.exit(1);
         }
         if (port < 0 || port > 65535)
         {
-            // System.out.println("Argument invalide: l'argument <port> doit être compris entre 0 et 65535.");
+            System.out.println("Argument invalide: l'argument <port> doit être compris entre 0 et 65535.");
+            // LOGGER.log(Level.SEVERE, "Argument invalide: l'argument <port> doit être compris entre 0 et 65535.");
             System.exit(1);
         }
 
