@@ -26,6 +26,14 @@ public class Server
             System.out.print("Serveur en écoute sur le port " + PORT);
             System.out.println(" à l'adresse " + serverSocket.getInetAddress().getHostAddress());
             System.out.println("[CTRL+C pour arrêter le serveur]");
+
+            while (true) {
+                Socket socket = serverSocket.accept();
+                System.out.println("Nouvelle connexion: " + socket.getInetAddress().getHostAddress());
+                
+                ServerThread serverThread = new ServerThread(socket);
+                serverThread.start();
+            }
         } catch (BindException e) {
             // LOGGER.log(Level.SEVERE, "Adresse déjà utilisée: le port " + PORT + " est déjà utilisé par un autre processus.", e);
             System.out.println("Adresse déjà utilisée: le port " + PORT + " est déjà utilisé par un autre processus.");
@@ -33,8 +41,8 @@ public class Server
             // LOGGER.log(Level.SEVERE, "Accès refusé: le port " + PORT + " est protégé par un pare-feu.", e);
             System.out.println("Accès refusé: le port " + PORT + " est protégé par un pare-feu.");
         } catch (IOException e) {
-            // LOGGER.log(Level.SEVERE, "Erreur lors de la création du serveur: " + e.getMessage(), e);
-            System.out.println("Erreur lors de la création du serveur");
+            // LOGGER.log(Level.SEVERE, "Erreur dans le serveur: " + e.getMessage(), e);
+            System.out.println("Erreur dans le serveur: " + e.getMessage());
         }
     }
 
