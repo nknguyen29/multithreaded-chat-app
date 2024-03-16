@@ -25,12 +25,20 @@ public class Client
         }
 
         String host = args[0];
+        int port = 0;
+
         try {
-            int port = Integer.parseInt(args[1]);
-            new Client(host, port).runClient();
+            port = Integer.parseInt(args[1]);
         } catch (NumberFormatException e) {
-            System.out.println("Numéro de port invalide : " + args[1]);
+            System.out.println("Argument invalide: l'argument <port> doit être un entier.");
             System.exit(1);
         }
+        if (port < 0 || port > 65535)
+        {
+            System.out.println("Argument invalide: l'argument <port> doit être compris entre 0 et 65535.");
+            System.exit(1);
+        }
+
+        new Client(host, port).runClient();
     }
 }

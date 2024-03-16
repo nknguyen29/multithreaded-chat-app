@@ -25,7 +25,19 @@ public class Server
             System.exit(1);
         }
 
-        int port = Integer.parseInt(args[0]);
+        int port = 0;
+        try {
+            port = Integer.parseInt(args[0]);
+        } catch (NumberFormatException e) {
+            System.out.println("Argument invalide: l'argument <port> doit être un entier.");
+            System.exit(1);
+        }
+        if (port < 0 || port > 65535)
+        {
+            System.out.println("Argument invalide: l'argument <port> doit être compris entre 0 et 65535.");
+            System.exit(1);
+        }
+
         new Server(port).runServer();
     }
 }
