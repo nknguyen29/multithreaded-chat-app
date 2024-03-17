@@ -93,6 +93,21 @@ public class ServerThread extends Thread
         closeClientSocket();
     }
 
+    public void sendMessage(String message)
+    {
+        System.out.println("Envoi du message: " + message);
+        try {
+            out.writeUTF(message);
+            out.flush();
+        } catch (IOException e) {
+            System.out.println("Erreur lors de l'envoi du message: " + e.getMessage());
+            closeClient();
+            SERVER.removeServerThread(this);
+        } finally {
+            if (message.equals("!exit")) closeClient();
+        }
+    }
+
     public void run()
     {
         try {
@@ -100,6 +115,7 @@ public class ServerThread extends Thread
             do {
                 message = in.readUTF();
                 System.out.println("Message reçu: " + message);
+                SERVER.broadcastMessage(message);
             } while (!message.equals("!exit"));
         } catch (IOException e) {
             System.out.println("Erreur dans le serveur: " + e.getMessage());

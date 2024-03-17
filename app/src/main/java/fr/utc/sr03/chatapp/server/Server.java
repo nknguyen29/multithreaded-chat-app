@@ -79,6 +79,13 @@ public class Server
         closeServerSocket();
     }
 
+    public void broadcastMessage(String message)
+    {
+        for (ServerThread serverThread : serverThreads) {
+            serverThread.sendMessage(message);
+        }
+    }
+
     public void runServer()
     {
         try {
@@ -91,6 +98,7 @@ public class Server
                 System.out.println("Nouvelle connexion: " + socket.getInetAddress().getHostAddress());
 
                 ServerThread serverThread = new ServerThread(this, socket);
+                addServerThread(serverThread);
                 serverThread.start();
             }
         } catch (IOException e) {
