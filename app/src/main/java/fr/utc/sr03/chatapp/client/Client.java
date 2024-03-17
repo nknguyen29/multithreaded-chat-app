@@ -33,27 +33,10 @@ public class Client
     {
         try {
             Socket socket = new Socket(HOST, PORT);
-            OutputStream os = socket.getOutputStream();
-            InputStream is = socket.getInputStream();
-            Scanner scanner = new Scanner(System.in);
-            byte b[] = new byte[1000];
-            String message = null;
+            System.out.println("Connecté au serveur " + HOST + " sur le port " + PORT);
 
-            while (true) {
-                is.read(b);
-                message = new String(b);
-                System.out.println("Server: " + message);
-                
-                System.out.print("Client: ");
-                message = scanner.nextLine();
-                os.write(message.getBytes());
-                os.flush();
-            }
-
-            // socket.close();
-            // scanner.close();
-            // os.close();
-            // is.close();
+            new MessageReceiver(socket).start();
+            new MessageSender(socket).start();
         } catch (IOException e) {
             Logger.getLogger(Client.class.getName()).log(Level.SEVERE, null, e);
             // e.printStackTrace();
