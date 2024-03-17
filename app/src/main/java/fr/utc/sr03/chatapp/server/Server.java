@@ -45,6 +45,7 @@ public class Server
 
     public void closeServerSocket()
     {
+        System.out.println("Arrêt du serveur.");
         try {
             serverSocket.close();
         } catch (IOException e) {
@@ -67,6 +68,14 @@ public class Server
         serverThreads.remove(serverThread);
     }
 
+    public void closeServer()
+    {
+        for (ServerThread serverThread : serverThreads) {
+            serverThread.closeClientSocket();
+        }
+        closeServerSocket();
+    }
+
     public void runServer()
     {
         try {
@@ -84,8 +93,7 @@ public class Server
         } catch (IOException e) {
             System.out.println("Erreur lors de l'écoute du serveur: " + e.getMessage());
         } finally {
-            System.out.println("Arrêt du serveur.");
-            closeServerSocket();
+            closeServer();
         }
     }
 
