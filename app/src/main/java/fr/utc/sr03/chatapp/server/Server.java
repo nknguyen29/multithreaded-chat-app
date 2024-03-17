@@ -71,7 +71,7 @@ public class Server
     public void closeServer()
     {
         for (ServerThread serverThread : serverThreads) {
-            serverThread.closeClientSocket();
+            serverThread.closeClient();
         }
         closeServerSocket();
     }
