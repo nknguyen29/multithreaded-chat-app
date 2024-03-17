@@ -76,6 +76,13 @@ public class Server
         closeServerSocket();
     }
 
+    public void closeServerThreads()
+    {
+        for (ServerThread serverThread : serverThreads) {
+            serverThread.closeClient();
+        }
+    }
+
     public void runServer()
     {
         try {
@@ -94,6 +101,7 @@ public class Server
             System.out.println("Erreur lors de l'écoute du serveur: " + e.getMessage());
         } finally {
             closeServer();
+            closeServerThreads();
         }
     }
 

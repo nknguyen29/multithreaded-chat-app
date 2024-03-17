@@ -21,7 +21,7 @@ public class ServerThread extends Thread
             out = new DataOutputStream(CLIENT_SOCKET.getOutputStream());
         } catch (IOException e) {
             System.out.println("Erreur lors de la création des flux d'entrée/sortie: " + e.getMessage());
-            closeClientSocket();
+            closeClient();
         }
     }
 
@@ -41,6 +41,7 @@ public class ServerThread extends Thread
             if (CLIENT_SOCKET != null) CLIENT_SOCKET.close();
         } catch (IOException e) {
             System.out.println("Erreur lors de la fermeture du client: " + e.getMessage());
+            System.out.println("Attention: fuite mémoire potentielle.");
         }
     }
 
@@ -60,6 +61,7 @@ public class ServerThread extends Thread
             if (in != null) in.close();
         } catch (IOException e) {
             System.out.println("Erreur lors de la fermeture du flux d'entrée: " + e.getMessage());
+            System.out.println("Attention: fuite mémoire potentielle.");
         }
     }
 
@@ -79,6 +81,7 @@ public class ServerThread extends Thread
             if (out != null) out.close();
         } catch (IOException e) {
             System.out.println("Erreur lors de la fermeture du flux de sortie: " + e.getMessage());
+            System.out.println("Attention: fuite mémoire potentielle.");
         }
     }
 
@@ -91,15 +94,8 @@ public class ServerThread extends Thread
 
     public void run()
     {
-        DataInputStream in = null;
-        DataOutputStream out = null;
-
         try {
-            in = new DataInputStream(CLIENT_SOCKET.getInputStream());
-            out = new DataOutputStream(CLIENT_SOCKET.getOutputStream());
-
             String message = "";
-
             do {
                 message = in.readUTF();
                 System.out.println("Message reçu: " + message);
@@ -108,7 +104,8 @@ public class ServerThread extends Thread
         } catch (IOException e) {
             System.out.println("Erreur dans le serveur: " + e.getMessage());
         } finally {
-            
+            closeClient();
+            SERVER.removeServerThread(this);
         }
     }
 }
