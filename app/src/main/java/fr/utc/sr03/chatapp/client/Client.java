@@ -3,9 +3,11 @@ package fr.utc.sr03.chatapp.client;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.net.ConnectException;
 import java.net.Socket;
 import java.util.Scanner;
 import java.util.logging.*;
+import java.net.UnknownHostException;
 
 public class Client 
 {
@@ -37,6 +39,12 @@ public class Client
 
             new MessageReceiver(socket).start();
             new MessageSender(socket).start();
+        } catch (UnknownHostException e) {
+            System.out.println("Hôte inconnu: " + HOST);
+        } catch (ConnectException e) {
+            System.out.println("Connexion refusée: le serveur " + HOST + " sur le port " + PORT + " n'est pas accessible.");
+        } catch (SecurityException e) {
+            System.out.println("Accès refusé: le port " + PORT + " est protégé par un pare-feu.");
         } catch (IOException e) {
             Logger.getLogger(Client.class.getName()).log(Level.SEVERE, null, e);
             // e.printStackTrace();
