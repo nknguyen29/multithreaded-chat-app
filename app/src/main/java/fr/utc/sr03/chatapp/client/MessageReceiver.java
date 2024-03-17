@@ -8,9 +8,9 @@ public class MessageReceiver extends Thread
     private final Socket SOCKET;
     private DataInputStream in;
 
-    public MessageReceiver(Socket socket)
+    public MessageReceiver(Client client)
     {
-        SOCKET = socket;
+        SOCKET = client.getClientSocket();
         try {
             in = new DataInputStream(SOCKET.getInputStream());
         } catch (IOException e) {

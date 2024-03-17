@@ -10,9 +10,9 @@ public class MessageSender extends Thread
     private DataOutputStream out;
     private Scanner scanner;
 
-    public MessageSender(Socket socket)
+    public MessageSender(Client client)
     {
-        SOCKET = socket;
+        SOCKET = client.getClientSocket();
         try {
             out = new DataOutputStream(SOCKET.getOutputStream());
         } catch (IOException e) {

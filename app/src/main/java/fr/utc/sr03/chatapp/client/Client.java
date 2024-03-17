@@ -9,6 +9,8 @@ public class Client
     private final String HOST;
     private final int PORT;
     private Socket clientSocket;
+    private MessageReceiver messageReceiver;
+    private MessageSender messageSender;
 
     public Client(String host, int port)
     {
@@ -26,6 +28,9 @@ public class Client
         } catch (IOException e) {
             System.out.println("Erreur lors de la connexion au serveur: " + e.getMessage());
         }
+
+        messageReceiver = new MessageReceiver(this);
+        messageSender = new MessageSender(this);
     }
 
     public String getHost()
@@ -58,12 +63,19 @@ public class Client
         }
     }
 
+    public void closeClient()
+    {
+        messageReceiver.closeMessageReceiver();
+        messageSender.closeMessageSender();
+        closeClientSocket();
+    }
+
     public void runClient()
     {
         System.out.println("Connecté au serveur " + HOST + " sur le port " + PORT);
 
-        new MessageReceiver(clientSocket).start();
-        new MessageSender(clientSocket).start();
+        messageReceiver.start();
+        messageSender.start();
     }
 
     public static void main(String[] args)
