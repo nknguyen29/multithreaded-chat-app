@@ -6,24 +6,25 @@ import java.util.*;
 
 public class MessageSender extends Thread
 {
-    private final Socket SOCKET;
+    private final Client CLIENT;
     private DataOutputStream out;
     private Scanner scanner;
 
     public MessageSender(Client client)
     {
-        SOCKET = client.getClientSocket();
+        CLIENT = client;
+        Socket socket = client.getClientSocket();
         try {
-            out = new DataOutputStream(SOCKET.getOutputStream());
+            out = new DataOutputStream(socket.getOutputStream());
         } catch (IOException e) {
             System.out.println("Erreur lors de la création des flux d'entrée/sortie: " + e.getMessage());
         }
         scanner = new Scanner(System.in);
     }
 
-    public Socket getSocket()
+    public Client getClient()
     {
-        return SOCKET;
+        return CLIENT;
     }
 
     public DataOutputStream getOut()
@@ -73,7 +74,7 @@ public class MessageSender extends Thread
         } catch (IOException e) {
             System.out.println("Erreur lors de l'envoi du message: " + e.getMessage());
         } finally {
-            closeMessageSender();
+            CLIENT.closeClient();
         }
     }
 }

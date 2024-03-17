@@ -5,22 +5,23 @@ import java.net.*;
 
 public class MessageReceiver extends Thread
 {
-    private final Socket SOCKET;
+    private final Client CLIENT;
     private DataInputStream in;
 
     public MessageReceiver(Client client)
     {
-        SOCKET = client.getClientSocket();
+        CLIENT = client;
+        Socket socket = client.getClientSocket();
         try {
-            in = new DataInputStream(SOCKET.getInputStream());
+            in = new DataInputStream(socket.getInputStream());
         } catch (IOException e) {
             System.out.println("Erreur lors de la création des flux d'entrée/sortie: " + e.getMessage());
         }
     }
 
-    public Socket getSocket()
+    public Client getClient()
     {
-        return SOCKET;
+        return CLIENT;
     }
 
     public DataInputStream getIn()
@@ -59,7 +60,7 @@ public class MessageReceiver extends Thread
         } catch (IOException e) {
             System.out.println("Erreur lors de la réception du message: " + e.getMessage());
         } finally {
-            closeMessageReceiver();
+            CLIENT.closeClient();
         }
     }
 }
