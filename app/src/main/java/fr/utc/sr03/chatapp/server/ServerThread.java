@@ -22,6 +22,7 @@ public class ServerThread extends Thread
         } catch (IOException e) {
             System.out.println("Erreur lors de la création des flux d'entrée/sortie: " + e.getMessage());
             closeClient();
+            SERVER.removeServerThread(this);
         }
     }
 
@@ -99,8 +100,7 @@ public class ServerThread extends Thread
             do {
                 message = in.readUTF();
                 System.out.println("Message reçu: " + message);
-                out.writeUTF("Message reçu: " + message);
-            } while (true);
+            } while (!message.equals("!exit"));
         } catch (IOException e) {
             System.out.println("Erreur dans le serveur: " + e.getMessage());
         } finally {

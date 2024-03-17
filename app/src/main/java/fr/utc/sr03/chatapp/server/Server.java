@@ -3,12 +3,9 @@ package fr.utc.sr03.chatapp.server;
 import java.net.*;
 import java.io.*;
 import java.util.*;
-// import java.util.logging.*;
 
 public class Server
 {
-    // private static final Logger LOGGER = Logger.getLogger(Server.class.getName());
-    
     private final int PORT;
     private ServerSocket serverSocket;
     private HashSet<ServerThread> serverThreads = new HashSet<ServerThread>();
@@ -68,19 +65,18 @@ public class Server
         serverThreads.remove(serverThread);
     }
 
-    public void closeServer()
-    {
-        for (ServerThread serverThread : serverThreads) {
-            serverThread.closeClient();
-        }
-        closeServerSocket();
-    }
-
     public void closeServerThreads()
     {
         for (ServerThread serverThread : serverThreads) {
             serverThread.closeClient();
+            removeServerThread(serverThread);
         }
+    }
+
+    public void closeServer()
+    {
+        closeServerThreads();
+        closeServerSocket();
     }
 
     public void runServer()
@@ -101,7 +97,6 @@ public class Server
             System.out.println("Erreur lors de l'écoute du serveur: " + e.getMessage());
         } finally {
             closeServer();
-            closeServerThreads();
         }
     }
 
