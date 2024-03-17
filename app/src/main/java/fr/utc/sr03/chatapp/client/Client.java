@@ -11,6 +11,7 @@ public class Client
     private Socket clientSocket;
     private MessageReceiver messageReceiver;
     private MessageSender messageSender;
+    private String userName;
 
     public Client(String host, int port)
     {
@@ -28,6 +29,8 @@ public class Client
         } catch (IOException e) {
             System.out.println("Erreur lors de la connexion au serveur: " + e.getMessage());
         }
+
+        userName = "Anonyme" + (int)(Math.random() * 1000);
 
         messageReceiver = new MessageReceiver(this);
         messageSender = new MessageSender(this);
@@ -68,6 +71,11 @@ public class Client
         messageReceiver.closeMessageReceiver();
         messageSender.closeMessageSender();
         closeClientSocket();
+    }
+
+    public String getUserName()
+    {
+        return userName;
     }
 
     public void runClient()

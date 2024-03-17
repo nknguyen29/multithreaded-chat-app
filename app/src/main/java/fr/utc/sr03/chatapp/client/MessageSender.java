@@ -67,6 +67,7 @@ public class MessageSender extends Thread
     {
         try {
             String message = "";
+            out.writeUTF(CLIENT.getUserName());
             do {
                 message = scanner.nextLine();
                 out.writeUTF(message);
