@@ -63,17 +63,24 @@ public class MessageSender extends Thread
         scanner.close();
     }
 
+    public void sendMessage(String message)
+    {
+        try {
+            out.writeUTF(message);
+        } catch (IOException e) {
+            System.out.println("Erreur lors de l'envoi du message: " + e.getMessage());
+        }
+    }
     public void run()
     {
         try {
             String message = "";
-            out.writeUTF(CLIENT.getUserName());
             do {
                 message = scanner.nextLine();
-                out.writeUTF(message);
+                sendMessage(message);
             } while (!message.equals("!exit"));
-        } catch (IOException e) {
-            System.out.println("Erreur lors de l'envoi du message: " + e.getMessage());
+        } catch (Exception e) {
+            System.out.println("Erreur: " + e.getMessage());
         } finally {
             CLIENT.closeClient();
         }

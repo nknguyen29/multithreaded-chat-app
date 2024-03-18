@@ -114,6 +114,12 @@ public class ServerThread extends Thread
             String message = "";
 
             String userName = in.readUTF();
+            
+            while (SERVER.handleNewUser(userName) != 0) {
+                sendMessage("ERR");
+                userName = in.readUTF();
+            }
+            sendMessage("OK");
             SERVER.broadcastMessage(userName + " a rejoint la conversation.");
             
             do {

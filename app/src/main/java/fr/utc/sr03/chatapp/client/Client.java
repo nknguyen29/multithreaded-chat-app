@@ -2,7 +2,7 @@ package fr.utc.sr03.chatapp.client;
 
 import java.io.*;
 import java.net.*;
-import java.util.*;
+import java.util.Scanner;
 
 public class Client 
 {
@@ -12,6 +12,8 @@ public class Client
     private MessageReceiver messageReceiver;
     private MessageSender messageSender;
     private String userName;
+
+    Scanner scanner = new Scanner(System.in);
 
     public Client(String host, int port)
     {
@@ -30,7 +32,6 @@ public class Client
             System.out.println("Erreur lors de la connexion au serveur: " + e.getMessage());
         }
 
-        userName = "Anonyme" + (int)(Math.random() * 1000);
 
         messageReceiver = new MessageReceiver(this);
         messageSender = new MessageSender(this);
@@ -78,9 +79,34 @@ public class Client
         return userName;
     }
 
+    public int attemptSetUserName(String userName)
+    {
+        messageSender.sendMessage(userName);
+        // First couple of messages is for the username and the confirmation
+        String confirmation = "";
+        try {
+            confirmation = messageReceiver.receiveMessage();
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+        if (confirmation.equals("OK")) {
+            this.userName = userName;
+            System.out.println("Pseudonyme accepté: " + userName);
+            return 0; // Success
+        } else {
+            System.out.println("Pseudonyme refusé car deja utilise: " + userName);
+            return 1; // Failure
+        }
+    }
+
     public void runClient()
     {
         System.out.println("Connecté au serveur " + HOST + " sur le port " + PORT);
+
+        do {
+            System.out.print("Entrez votre pseudo: ");
+            userName = scanner.nextLine();
+        } while (attemptSetUserName(userName) != 0); // Keep asking for a username until it's accepted
 
         messageReceiver.start();
         messageSender.start();
