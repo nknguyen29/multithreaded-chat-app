@@ -121,6 +121,8 @@ public class ServerThread extends Thread
                 System.out.println("Message reçu: " + message);
                 SERVER.broadcastMessage(userName + " a dit: " + message);
             } while (!message.equals("!exit"));
+
+            SERVER.broadcastMessage(userName + " a quitté la conversation.");
         } catch (IOException e) {
             System.out.println("Erreur dans le serveur: " + e.getMessage());
         } finally {
