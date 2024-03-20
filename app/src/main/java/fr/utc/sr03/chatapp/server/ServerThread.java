@@ -109,14 +109,29 @@ public class ServerThread extends Thread
     }
 
     public void run()
-    {
+    {   
         try {
             String message = "";
+
+            String userName = in.readUTF();
+            
+            while (SERVER.handleNewUser(userName) != 0) {
+                sendMessage("ERR");
+                userName = in.readUTF();
+            }
+            sendMessage("OK");
+            SERVER.broadcastMessage(userName + " a rejoint la conversation.");
+            
             do {
                 message = in.readUTF();
                 System.out.println("Message reçu: " + message);
-                SERVER.broadcastMessage(message);
+                SERVER.broadcastMessage(userName + " a dit: " + message);
             } while (!message.equals("!exit"));
+
+            if (SERVER.removeUser(userName) != 0) {
+                System.out.println("Erreur lors de la suppression de l'utilisateur: " + userName);
+            }
+            SERVER.broadcastMessage(userName + " a quitté la conversation.");
         } catch (IOException e) {
             System.out.println("Erreur dans le serveur: " + e.getMessage());
         } finally {

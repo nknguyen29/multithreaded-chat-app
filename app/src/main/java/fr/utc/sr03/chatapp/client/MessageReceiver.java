@@ -49,12 +49,17 @@ public class MessageReceiver extends Thread
         closeIn();
     }
 
+    public String receiveMessage() throws IOException
+    {
+        return in.readUTF();
+    }
+
     public void run()
     {
         try {
             String message = "";
             do {
-                message = in.readUTF();
+                message = receiveMessage();
                 System.out.println(message);
             } while (!message.equals("!exit"));
         } catch (IOException e) {
