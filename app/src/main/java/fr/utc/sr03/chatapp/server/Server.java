@@ -87,11 +87,6 @@ public class Server
             serverThread.sendMessage(message);
         }
     }
-    
-    public void addConnectedUsername(String username)
-    {
-        connectedUsernames.add(username);
-    }
 
     // handle new user connection
     public int handleNewUser(String username)
@@ -105,15 +100,22 @@ public class Server
             return 2; // username is a reserved keyword
         }
         else {
-            addConnectedUsername(username);
+            connectedUsernames.add(username);
             return 0; // username is available
         }
-        
     }
 
-    public HashSet<String> getConnectedUsernames()
+    public int removeUser(String username)
     {
-        return connectedUsernames;
+        if (connectedUsernames.contains(username))
+        {
+            connectedUsernames.remove(username);
+            return 0; // success
+        }
+        else 
+        {
+            return 1; // failure
+        }
     }
     
 

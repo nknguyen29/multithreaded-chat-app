@@ -94,7 +94,7 @@ public class Client
             System.out.println("Pseudonyme accepté: " + userName);
             return 0; // Success
         } else {
-            System.out.println("Pseudonyme refusé car deja utilise: " + userName);
+            System.out.println("Pseudonyme refusé car déjà utilisé: " + userName);
             return 1; // Failure
         }
     }

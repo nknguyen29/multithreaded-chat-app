@@ -128,6 +128,9 @@ public class ServerThread extends Thread
                 SERVER.broadcastMessage(userName + " a dit: " + message);
             } while (!message.equals("!exit"));
 
+            if (SERVER.removeUser(userName) != 0) {
+                System.out.println("Erreur lors de la suppression de l'utilisateur: " + userName);
+            }
             SERVER.broadcastMessage(userName + " a quitté la conversation.");
         } catch (IOException e) {
             System.out.println("Erreur dans le serveur: " + e.getMessage());
