@@ -21,14 +21,14 @@ public class ServerThread extends Thread
         CLIENT_SOCKET = clientSocket;
 
         try {
-            System.out.println("[*] Création des flux d'entrée/sortie pour le client "
+            System.out.println("[*] Création des flux d'entrée/sortie pour le thread serveur du client "
                     + clientSocket.getInetAddress().getHostAddress() + ":" + clientSocket.getPort());
             in = new DataInputStream(CLIENT_SOCKET.getInputStream());
             out = new DataOutputStream(CLIENT_SOCKET.getOutputStream());
             System.out.println("[o] Thread serveur initialisé avec succès pour le client "
                     + clientSocket.getInetAddress().getHostAddress() + ":" + clientSocket.getPort());
         } catch (IOException e) {
-            System.out.println("[!] Erreur lors de la création des flux d'entrée/sortie pour le client "
+            System.out.println("[!] Erreur lors de la création des flux d'entrée/sortie pour le thread serveur du client "
                     + clientSocket.getInetAddress().getHostAddress() + ":" + clientSocket.getPort());
             closeServerThread();
         }
@@ -109,8 +109,9 @@ public class ServerThread extends Thread
             out.writeUTF(message);
             out.flush();
         } catch (IOException e) {
-            System.out.println("[!] Erreur lors de l'envoi du message: " + message + " au client "
-                    + CLIENT_SOCKET.getInetAddress().getHostAddress() + ":" + CLIENT_SOCKET.getPort());
+            System.out.println("[!] Erreur lors de l'envoi du message: <"
+                    + message.substring(0, Math.min(10, message.length())) + (message.length() > 10 ? "..." : "")
+                    + "> au client " + CLIENT_SOCKET.getInetAddress().getHostAddress() + ":" + CLIENT_SOCKET.getPort());
             closeServerThread();
         }
     }
@@ -189,7 +190,9 @@ public class ServerThread extends Thread
             String message = "";
             do {
                 message = receiveMessage();
-                System.out.println("[o] Message reçu de " + username + ": " + message);
+                System.out.println(
+                        "[o] Message reçu de " + username + ": <" + message.substring(0, Math.min(10, message.length()))
+                                + (message.length() > 10 ? "..." : "") + ">");
                 // SERVER.broadcastMessage(username + " a dit: " + message);
             } while (!message.equals("!exit"));
 

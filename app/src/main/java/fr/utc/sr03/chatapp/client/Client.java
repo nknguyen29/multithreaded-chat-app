@@ -4,6 +4,8 @@ import java.io.*;
 import java.net.*;
 import java.util.Scanner;
 
+import fr.utc.sr03.chatapp.ChatAppException;
+
 public class Client 
 {
     private final String HOST;
@@ -13,31 +15,35 @@ public class Client
     private MessageSender messageSender;
     private String username;
 
+    // Flag to indicate if the client is closed
+    // This is used to stop the messageReceiver and messageSender threads
+    private volatile boolean isClosed;
+
     Scanner scanner = new Scanner(System.in);
 
-    public Client(String host, int port)
+    public Client(String host, int port) throws ChatAppException
     {
         HOST = host;
         PORT = port;
+
+        isClosed = false;
 
         try {
             clientSocket = new Socket(HOST, PORT);
             System.out.println("[o] Connexion établie avec succès.");
         } catch (UnknownHostException e) {
-            System.out.println("[!] Connexion impossible: hôte " + HOST + " inconnu.");
+            throw new ChatAppException("[!] Connexion impossible: hôte " + HOST + " inconnu.");
         } catch (ConnectException e) {
-            System.out.println("[!] Connexion impossible: le serveur " + HOST + " sur le port " + PORT + " est injoignable.");
+            throw new ChatAppException(
+                    "[!] Connexion impossible: le serveur " + HOST + " sur le port " + PORT + " est injoignable.");
         } catch (SecurityException e) {
-            System.out.println("[!] Connexion impossible: le port " + PORT + " est protégé par un pare-feu.");
+            throw new ChatAppException("[!] Connexion impossible: le port " + PORT + " est protégé par un pare-feu.");
         } catch (IOException e) {
-            System.out.println("[!] Erreur lors de la connexion au serveur.");
+            throw new ChatAppException("[!] Erreur lors de la connexion au serveur.");
         }
 
-        if (clientSocket != null)
-        {
-            messageReceiver = new MessageReceiver(this);
-            messageSender = new MessageSender(this);
-        }
+        messageReceiver = new MessageReceiver(this);
+        messageSender = new MessageSender(this);
     }
 
     public String getHost()
@@ -65,8 +71,8 @@ public class Client
         try {
             if (clientSocket != null) clientSocket.close();
         } catch (IOException e) {
-            System.out.println("Erreur lors de la fermeture du client: " + e.getMessage());
-            System.out.println("Attention: fuite mémoire potentielle.");
+            System.out.println("[!] Erreur lors de la fermeture du socket client");
+            System.out.println("    Attention: fuite mémoire potentielle.");
         }
     }
 
@@ -80,7 +86,7 @@ public class Client
         this.username = username;
     }
 
-    public void replyUsername()
+    public void replyUsername() throws ChatAppException
     {
         String question = messageReceiver.receiveMessage();
         String message = "";
@@ -100,22 +106,36 @@ public class Client
         // Keep asking for a username until it's accepted
 
         System.out.println("\n[o] Nom d'utilisateur validé: " + username);
+        System.out.println();
     }
 
-    public void runClient()
+    public boolean isClosed()
+    {
+        return isClosed;
+    }
+
+    public void setClosed(boolean closed)
+    {
+        isClosed = closed;
+    }
+
+    public void runClient() throws ChatAppException
     {
         System.out.println("[o] Connecté au serveur " + HOST + " sur le port " + PORT + ".");
-
         replyUsername();
         messageReceiver.start();
         messageSender.start();
     }
 
-    public void closeClient()
+    public synchronized void closeClient()
     {
+        System.out.println("[*] Déconnexion du serveur...");
         messageReceiver.closeMessageReceiver();
         messageSender.closeMessageSender();
         closeClientSocket();
+        System.out.println("[o] Déconnecté du serveur.");
+
+        isClosed = true;
     }
 
     private static void printTitle()
@@ -167,13 +187,16 @@ public class Client
 
         printTitle();
 
-        Client client = new Client(host, port);
-        if (client.getClientSocket() != null)
-        {
-            client.runClient();
-            // Wait for the messageReceiver and messageSender threads to finish
-            while (client.messageReceiver.isAlive() || client.messageSender.isAlive()) {}
-            client.closeClient();
+        try {
+            Client client = new Client(host, port);
+            if (client.getClientSocket() != null)
+            {
+                client.runClient();
+                // Wait for the messageReceiver and messageSender threads to finish
+                while (client.messageReceiver.isAlive() || client.messageSender.isAlive()) {}
+            }
+        } catch (ChatAppException e) {
+            System.out.println(e.getMessage());
         }
 
         System.out.println("\n\nMerci d'avoir utilisé notre application !");
