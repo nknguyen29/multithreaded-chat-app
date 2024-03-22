@@ -60,6 +60,16 @@ public class MessageReceiver extends Thread
         }
     }
 
+    public boolean receiveStatus()
+    {
+        try {
+            return in.readBoolean();
+        } catch (IOException e) {
+            System.out.println("Erreur lors de la réception du statut: " + e.getMessage());
+            return false;
+        }
+    }
+
     @Override
     public void run()
     {
