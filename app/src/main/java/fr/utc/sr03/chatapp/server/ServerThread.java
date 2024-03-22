@@ -3,6 +3,8 @@ package fr.utc.sr03.chatapp.server;
 import java.io.*;
 import java.net.*;
 
+import fr.utc.sr03.chatapp.ChatAppException;
+
 public class ServerThread extends Thread
 {
     private final Server SERVER;
@@ -111,20 +113,17 @@ public class ServerThread extends Thread
         }
     }
 
-    public String receiveMessage()
+    public String receiveMessage() throws ChatAppException
     {
         try {
             return in.readUTF();
         } catch (IOException e) {
-            System.out.println("[!] Erreur lors de la réception du message du client "
+            throw new ChatAppException("[!] Erreur lors de la réception du message du client "
                     + CLIENT_SOCKET.getInetAddress().getHostAddress() + ":" + CLIENT_SOCKET.getPort());
-            closeServerThread();
-
-            return null;
         }
     }
 
-    public void sendStatus(boolean status)
+    public void sendStatus(boolean status) throws ChatAppException
     {
         System.out.println("[o] Envoi du statut: " + status + " au client "
                 + CLIENT_SOCKET.getInetAddress().getHostAddress() + ":" + CLIENT_SOCKET.getPort());
@@ -132,25 +131,22 @@ public class ServerThread extends Thread
             out.writeBoolean(status);
             out.flush();
         } catch (IOException e) {
-            System.out.println("[!] Erreur lors de l'envoi du statut " + status + " au client "
+            throw new ChatAppException("[!] Erreur lors de l'envoi du statut " + status + " au client "
                     + CLIENT_SOCKET.getInetAddress().getHostAddress() + ":" + CLIENT_SOCKET.getPort());
-            closeServerThread();
         }
     }
 
-    public boolean receiveStatus()
+    public boolean receiveStatus() throws ChatAppException
     {
         try {
             return in.readBoolean();
         } catch (IOException e) {
-            System.out.println("[!] Erreur lors de la réception du statut du client "
+            throw new ChatAppException("[!] Erreur lors de la réception du statut du client "
                     + CLIENT_SOCKET.getInetAddress().getHostAddress() + ":" + CLIENT_SOCKET.getPort());
-            closeServerThread();
-            return false;
         }
     }
 
-    public String askUsername()
+    public String askUsername() throws ChatAppException
     {
         String username = "";
         System.out.println("[*] Demande de nom d'utilisateur pour le client "
@@ -178,7 +174,6 @@ public class ServerThread extends Thread
         sendStatus(true);
 
         SERVER.addServerThreadByUsername(username, this);
-        // SERVER.broadcastMessage(username + " a rejoint la conversation.");
 
         return username;
     }
@@ -191,13 +186,14 @@ public class ServerThread extends Thread
 
             String message = "";
             do {
-                message = in.readUTF();
+                message = receiveMessage();
                 System.out.println("Message reçu: " + message);
                 // SERVER.broadcastMessage(username + " a dit: " + message);
             } while (!message.equals("!exit"));
 
             System.out.println("Fermeture de la connexion avec " + username);
-        } catch (IOException e) {
+        } catch (ChatAppException e) {
+            e.printStackTrace();
             System.out.println("Erreur dans le serveur: 5555");
         } finally {
             closeServerThread();
