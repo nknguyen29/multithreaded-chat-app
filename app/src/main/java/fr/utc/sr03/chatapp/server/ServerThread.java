@@ -7,14 +7,13 @@ public class ServerThread extends Thread
 {
     private final Server SERVER;
     private final Socket CLIENT_SOCKET;
-
     private DataInputStream in;
     private DataOutputStream out;
 
-    public ServerThread(Server server, Socket socket)
+    public ServerThread(Server server, Socket clientSocket)
     {
         SERVER = server;
-        CLIENT_SOCKET = socket;
+        CLIENT_SOCKET = clientSocket;
 
         try {
             in = new DataInputStream(CLIENT_SOCKET.getInputStream());
@@ -95,7 +94,7 @@ public class ServerThread extends Thread
 
     public void sendMessage(String message)
     {
-        System.out.println("Envoi du message: " + message);
+        System.out.println("Envoi du message que quelqu'un a envoye: " + message);
         try {
             out.writeUTF(message);
             out.flush();
@@ -103,35 +102,63 @@ public class ServerThread extends Thread
             System.out.println("Erreur lors de l'envoi du message: " + e.getMessage());
             closeClient();
             SERVER.removeServerThread(this);
-        } finally {
-            if (message.equals("!exit")) closeClient();
         }
     }
 
-    public void run()
-    {   
+    public void sendStatus(boolean status)
+    {
+        System.out.println("Envoi du statut: " + status);
         try {
-            String message = "";
+            out.writeBoolean(status);
+            out.flush();
+        } catch (IOException e) {
+            System.out.println("Erreur lors de l'envoi du statut: " + e.getMessage());
+            closeClient();
+            SERVER.removeServerThread(this);
+        }
+    }
 
-            String userName = in.readUTF();
-            
-            while (SERVER.handleNewUser(userName) != 0) {
-                sendMessage("ERR");
-                userName = in.readUTF();
-            }
+    public String askUsername()
+    {
+        String username = "";
+        sendMessage("Veuillez entrer un nom d'utilisateur: ");
+
+        try {
+            do {
+                username = in.readUTF();
+                if (SERVER.isUsernameTaken(username)) {
+                    sendMessage("[SERVER] Ce nom d'utilisateur est déjà pris.");
+                    sendMessage("ERROR");
+                }
+            } while (SERVER.isUsernameTaken(username));
+
             sendMessage("OK");
-            SERVER.broadcastMessage(userName + " a rejoint la conversation.");
-            
+            sendMessage("OK");
+            SERVER.addConnectedUsername(username);
+            SERVER.broadcastMessage(username + " a rejoint la conversation.");
+        } catch (IOException e) {
+            System.out.println("Erreur lors de la demande de nom d'utilisateur: " + e.getMessage());
+            closeClient();
+            SERVER.removeServerThread(this);
+        }
+
+        return username;
+    }
+
+    @Override
+    public void run()
+    {
+        try {
+            String username = askUsername();
+
+            String message = "";
             do {
                 message = in.readUTF();
                 System.out.println("Message reçu: " + message);
-                SERVER.broadcastMessage(userName + " a dit: " + message);
+                SERVER.broadcastMessage(username + " a dit: " + message);
             } while (!message.equals("!exit"));
 
-            if (SERVER.removeUser(userName) != 0) {
-                System.out.println("Erreur lors de la suppression de l'utilisateur: " + userName);
-            }
-            SERVER.broadcastMessage(userName + " a quitté la conversation.");
+            System.out.println("Fermeture de la connexion avec " + username);
         } catch (IOException e) {
             System.out.println("Erreur dans le serveur: " + e.getMessage());
         } finally {

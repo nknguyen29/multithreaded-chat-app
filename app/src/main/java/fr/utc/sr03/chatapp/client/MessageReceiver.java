@@ -2,6 +2,7 @@ package fr.utc.sr03.chatapp.client;
 
 import java.io.*;
 import java.net.*;
+import java.util.NoSuchElementException;
 
 public class MessageReceiver extends Thread
 {
@@ -49,11 +50,17 @@ public class MessageReceiver extends Thread
         closeIn();
     }
 
-    public String receiveMessage() throws IOException
+    public String receiveMessage()
     {
-        return in.readUTF();
+        try {
+            return in.readUTF();
+        } catch (IOException e) {
+            System.out.println("Erreur lors de la réception du message: " + e.getMessage());
+            return "";
+        }
     }
 
+    @Override
     public void run()
     {
         try {
@@ -62,8 +69,10 @@ public class MessageReceiver extends Thread
                 message = receiveMessage();
                 System.out.println(message);
             } while (!message.equals("!exit"));
-        } catch (IOException e) {
-            System.out.println("Erreur lors de la réception du message: " + e.getMessage());
+        } catch (NoSuchElementException e) {
+            System.out.println("nOPE NOPE: " + e.getMessage());
+        } catch (Exception e) {
+            System.out.println("Erreur AXXXX: " + e.getMessage());
         } finally {
             CLIENT.closeClient();
         }

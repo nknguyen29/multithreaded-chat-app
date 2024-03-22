@@ -11,7 +11,7 @@ public class Client
     private Socket clientSocket;
     private MessageReceiver messageReceiver;
     private MessageSender messageSender;
-    private String userName;
+    private String username;
 
     Scanner scanner = new Scanner(System.in);
 
@@ -31,7 +31,6 @@ public class Client
         } catch (IOException e) {
             System.out.println("Erreur lors de la connexion au serveur: " + e.getMessage());
         }
-
 
         messageReceiver = new MessageReceiver(this);
         messageSender = new MessageSender(this);
@@ -74,40 +73,41 @@ public class Client
         closeClientSocket();
     }
 
-    public String getUserName()
+    public String getUsername()
     {
-        return userName;
+        return username;
     }
 
-    public int attemptSetUserName(String userName)
+    public void setUsername(String username)
     {
-        messageSender.sendMessage(userName);
-        // First couple of messages is for the username and the confirmation
-        String confirmation = "";
-        try {
-            confirmation = messageReceiver.receiveMessage();
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
-        if (confirmation.equals("OK")) {
-            this.userName = userName;
-            System.out.println("Pseudonyme accepté: " + userName);
-            return 0; // Success
-        } else {
-            System.out.println("Pseudonyme refusé car déjà utilisé: " + userName);
-            return 1; // Failure
-        }
+        this.username = username;
+    }
+
+    public void replyUsername()
+    {
+        String question = messageReceiver.receiveMessage();
+        System.out.println(question);
+
+        String message = "";
+        boolean validUsername = false;
+
+        do {
+            System.out.print("TEST: ");
+            username = scanner.nextLine();
+            messageSender.sendMessage(username);
+            message = messageReceiver.receiveMessage();
+            System.out.println(message);
+
+            validUsername = messageReceiver.receiveMessage().equals("OK");
+        } while (!validUsername);
+        // Keep asking for a username until it's accepted
     }
 
     public void runClient()
     {
         System.out.println("Connecté au serveur " + HOST + " sur le port " + PORT);
 
-        do {
-            System.out.print("Entrez votre pseudo: ");
-            userName = scanner.nextLine();
-        } while (attemptSetUserName(userName) != 0); // Keep asking for a username until it's accepted
-
+        replyUsername();
         messageReceiver.start();
         messageSender.start();
     }

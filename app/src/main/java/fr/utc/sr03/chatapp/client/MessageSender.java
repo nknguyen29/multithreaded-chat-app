@@ -67,10 +67,13 @@ public class MessageSender extends Thread
     {
         try {
             out.writeUTF(message);
+            out.flush();
         } catch (IOException e) {
             System.out.println("Erreur lors de l'envoi du message: " + e.getMessage());
         }
     }
+
+    @Override
     public void run()
     {
         try {
@@ -79,8 +82,10 @@ public class MessageSender extends Thread
                 message = scanner.nextLine();
                 sendMessage(message);
             } while (!message.equals("!exit"));
+        } catch (NoSuchElementException e) {
+            System.out.println("nOPE NOPE: " + e.getMessage());
         } catch (Exception e) {
-            System.out.println("Erreur: " + e.getMessage());
+            System.out.println("Erreur XXXX: " + e.getMessage());
         } finally {
             CLIENT.closeClient();
         }

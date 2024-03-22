@@ -9,7 +9,6 @@ public class Server
     private final int PORT;
     private ServerSocket serverSocket;
     private HashSet<ServerThread> serverThreads = new HashSet<ServerThread>();
-    // list of connected clients' usernames
     private HashSet<String> connectedUsernames = new HashSet<String>();
 
     public Server(int port)
@@ -75,10 +74,26 @@ public class Server
         }
     }
 
-    public void closeServer()
+    public HashSet<String> getConnectedUsernames()
     {
-        closeServerThreads();
-        closeServerSocket();
+        return connectedUsernames;
+    }
+
+    public void addConnectedUsername(String username)
+    {
+        connectedUsernames.add(username);
+    }
+
+    public void removeConnectedUsername(String username)
+    {
+        // No need to check if the username is in the set
+        // because the remove method does nothing if the element is not present.
+        connectedUsernames.remove(username);
+    }
+
+    public boolean isUsernameTaken(String username)
+    {
+        return connectedUsernames.contains(username);
     }
 
     public void broadcastMessage(String message)
@@ -87,37 +102,6 @@ public class Server
             serverThread.sendMessage(message);
         }
     }
-
-    // handle new user connection
-    public int handleNewUser(String username)
-    {
-        if (connectedUsernames.contains(username))
-        {
-            return 1; // username already in use
-        }
-        else if (username.equals("!exit"))
-        {
-            return 2; // username is a reserved keyword
-        }
-        else {
-            connectedUsernames.add(username);
-            return 0; // username is available
-        }
-    }
-
-    public int removeUser(String username)
-    {
-        if (connectedUsernames.contains(username))
-        {
-            connectedUsernames.remove(username);
-            return 0; // success
-        }
-        else 
-        {
-            return 1; // failure
-        }
-    }
-    
 
     public void runServer()
     {
@@ -139,6 +123,12 @@ public class Server
         } finally {
             closeServer();
         }
+    }
+
+    public void closeServer()
+    {
+        closeServerThreads();
+        closeServerSocket();
     }
 
     public static void main(String[] args)
