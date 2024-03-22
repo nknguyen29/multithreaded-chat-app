@@ -4,7 +4,7 @@
 
 Dans le cadre de l'UV SR03, nous sommes amenés à réaliser une application de chat multithreadée en Java. Cette application permettra à plusieurs utilisateurs de communiquer entre eux en temps réel. Chaque utilisateur dispose d'un pseudo unique et peut envoyer des messages à tous les autres utilisateurs connectés au serveur, grâce à une architecture client-serveur.
 
-## Fonctionnalités & Caractérisitques
+## Fonctionnalités & Caractéristiques
 
 Pour le client :
 
