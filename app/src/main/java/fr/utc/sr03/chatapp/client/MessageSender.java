@@ -12,8 +12,6 @@ public class MessageSender extends Thread
     private DataOutputStream out;
     private Scanner scanner;
 
-    private boolean isStopped = false;
-
     public MessageSender(Client client) throws ChatAppException
     {
         CLIENT = client;
@@ -25,8 +23,6 @@ public class MessageSender extends Thread
                     + socket.getInetAddress().getHostAddress() + ":" + socket.getPort());
         }
         scanner = new Scanner(System.in);
-
-        isStopped = false;
     }
 
     public Client getClient()
@@ -66,27 +62,11 @@ public class MessageSender extends Thread
         this.scanner = scanner;
     }
 
-    public boolean isStopped()
-    {
-        return isStopped;
-    }
-
-    public void setStopped(boolean stopped)
-    {
-        isStopped = stopped;
-    }
-
-    public void stopThread()
-    {
-        isStopped = true;
-    }
-
     public void closeMessageSender()
     {
         System.out.println("[*] Fermeture du thread émetteur de messages...");
         closeOut();
         scanner.close();
-        stopThread();
         System.out.println("[o] Thread émetteur de messages fermé avec succès.");
     }
 
@@ -120,9 +100,20 @@ public class MessageSender extends Thread
         String message = "";
         try {
             do {
+                System.out.print("[ " + CLIENT.getUsername() + " ] ");
                 message = scanner.nextLine();
-                if (!isStopped()) sendMessage(message);
-            } while (!isStopped() && !message.equals("!exit"));
+                System.out.println("ALERT 1");
+                if (CLIENT.isClosed()){
+                    System.out.println("ALERT 2");
+                    break;
+                }
+                sendMessage(message);
+            } while (!message.equals("!exit"));
+        } catch (NoSuchElementException e) {
+            if (!CLIENT.isClosed()) {
+                System.out.println("[!] Erreur lors de la lecture de l'entrée utilisateur.");
+                CLIENT.closeClient();
+            }
         } catch (ChatAppException e) {
             if (!CLIENT.isClosed()) {
                 System.out.println(e.getMessage());

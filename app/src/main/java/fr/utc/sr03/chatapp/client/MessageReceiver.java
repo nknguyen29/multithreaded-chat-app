@@ -10,8 +10,6 @@ public class MessageReceiver extends Thread
     private final Client CLIENT;
     private DataInputStream in;
 
-    private boolean isStopped = false;
-
     public MessageReceiver(Client client) throws ChatAppException
     {
         CLIENT = client;
@@ -22,8 +20,6 @@ public class MessageReceiver extends Thread
             throw new ChatAppException("[!] Erreur lors de la création du flux d'entrée pour le client "
                     + socket.getInetAddress().getHostAddress() + ":" + socket.getPort());
         }
-
-        isStopped = false;
     }
 
     public Client getClient()
@@ -53,26 +49,10 @@ public class MessageReceiver extends Thread
         }
     }
 
-    public boolean isStopped()
-    {
-        return isStopped;
-    }
-
-    public void setStopped(boolean stopped)
-    {
-        isStopped = stopped;
-    }
-
-    public void stopThread()
-    {
-        isStopped = true;
-    }
-
     public void closeMessageReceiver()
     {
         System.out.println("[*] Fermeture du thread récepteur de messages...");
         closeIn();
-        stopThread();
         System.out.println("[o] Thread récepteur de messages fermé avec succès.");
     }
 
@@ -82,7 +62,7 @@ public class MessageReceiver extends Thread
             return in.readUTF();
         } catch (SocketException e) {
             if (e.getMessage().equals("Connection reset")) {
-                throw new ChatAppException("[!] Connexion perdue avec le serveur\n"
+                throw new ChatAppException("\n[!] Connexion perdue avec le serveur\n"
                         + "    Vérifiez que le serveur est toujours en ligne.");
             } else {
                 throw new ChatAppException("[!] Erreur lors de la réception d'un message pour le client "

@@ -109,12 +109,12 @@ public class Client
         System.out.println();
     }
 
-    public boolean isClosed()
+    public synchronized boolean isClosed()
     {
         return isClosed;
     }
 
-    public void setClosed(boolean closed)
+    public synchronized void setClosed(boolean closed)
     {
         isClosed = closed;
     }
@@ -129,13 +129,13 @@ public class Client
 
     public synchronized void closeClient()
     {
+        isClosed = true;
+
         System.out.println("[*] Déconnexion du serveur...");
         messageReceiver.closeMessageReceiver();
         messageSender.closeMessageSender();
         closeClientSocket();
         System.out.println("[o] Déconnecté du serveur.");
-
-        isClosed = true;
     }
 
     private static void printTitle()
