@@ -83,25 +83,23 @@ public class Client
     public void replyUsername()
     {
         String question = messageReceiver.receiveMessage();
-        System.out.print(question);
-
         String message = "";
         boolean validUsername = false;
 
         do {
-            username = scanner.nextLine();
-            messageSender.sendMessage(username);
+            System.out.print(question);
+            username = scanner.nextLine().trim();
 
+            messageSender.sendMessage(username);
             System.out.println("[*] En attente de validation du nom d'utilisateur...");
 
             message = messageReceiver.receiveMessage();
-            System.out.println(message);
-
+            System.out.print(message);
             validUsername = messageReceiver.receiveStatus();
         } while (!validUsername);
         // Keep asking for a username until it's accepted
 
-        System.out.println("[o] Nom d'utilisateur validé: " + username);
+        System.out.println("\n[o] Nom d'utilisateur validé: " + username);
     }
 
     public void runClient()
@@ -173,6 +171,9 @@ public class Client
         if (client.getClientSocket() != null)
         {
             client.runClient();
+            // Wait for the messageReceiver and messageSender threads to finish
+            while (client.messageReceiver.isAlive() || client.messageSender.isAlive()) {}
+            client.closeClient();
         }
 
         System.out.println("\n\nMerci d'avoir utilisé notre application !");

@@ -113,7 +113,8 @@ public class ServerThread extends Thread
 
     public void sendStatus(boolean status)
     {
-        System.out.println("Envoi du statut: " + status);
+        System.out.println("[o] Envoi du statut: " + status + " au client "
+                + CLIENT_SOCKET.getInetAddress().getHostAddress() + ":" + CLIENT_SOCKET.getPort());
         try {
             out.writeBoolean(status);
             out.flush();
@@ -132,16 +133,22 @@ public class ServerThread extends Thread
         sendMessage("\n[>] Veuillez entrer un nom d'utilisateur: ");
 
         try {
+            boolean isUsernameValid = false;
             do {
                 username = in.readUTF();
                 System.out.println("[o] Nom d'utilisateur reçu de " + CLIENT_SOCKET.getInetAddress().getHostAddress()
                         + ":" + CLIENT_SOCKET.getPort() + ": " + username);
 
                 if (SERVER.isUsernameTaken(username)) {
-                    sendMessage("[SERVER] Ce nom d'utilisateur est déjà pris.");
+                    sendMessage("[!] Ce nom d'utilisateur est déjà pris.");
                     sendStatus(false);
+                } else if (username.equals("")) {
+                    sendMessage("[!] Le nom d'utilisateur ne peut pas être vide.");
+                    sendStatus(false);
+                } else {
+                    isUsernameValid = true;
                 }
-            } while (SERVER.isUsernameTaken(username));
+            } while (!isUsernameValid);
 
             sendMessage("[o] Pas très original, mais bon.. Nom d'utilisateur accepté.");
             sendStatus(true);

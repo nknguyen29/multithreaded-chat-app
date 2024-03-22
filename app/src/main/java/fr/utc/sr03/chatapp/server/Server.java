@@ -88,11 +88,6 @@ public class Server
         System.out.println("[o] Connexions clients fermées avec succès.");
     }
 
-    public HashSet<String> getConnectedUsernames()
-    {
-        return connectedUsernames;
-    }
-
     public void addServerThreadByUsername(String username, ServerThread serverThread)
     {
         serverThreadsByUsername.put(username, serverThread);
@@ -127,9 +122,20 @@ public class Server
         }
     }
 
+    public Set<String> getConnectedUsernames()
+    {
+        return serverThreadsByUsername.keySet();
+    }
+
     public boolean isUsernameTaken(String username)
     {
-        return serverThreadsByUsername.containsKey(username);
+        for (String connectedUsername : getConnectedUsernames()) {
+            if (connectedUsername.equalsIgnoreCase(username)) {
+                return true;
+            }
+        }
+        return false;
+        // return serverThreadsByUsername.containsKey(username);
     }
 
     public void broadcastMessage(String message)
@@ -146,6 +152,14 @@ public class Server
                     + " à l'adresse " + InetAddress.getLocalHost().getHostAddress());
             System.out.println("[>] Appuyez sur Ctrl + C pour arrêter le serveur.");
             System.out.println("[*] En attente de connexions...");
+
+            Runtime.getRuntime().addShutdownHook(new Thread() {
+                @Override
+                public void run()
+                {
+                    closeServer();
+                }
+            });
 
             while (true) {
                 Socket socket = serverSocket.accept();
