@@ -100,14 +100,29 @@ public class ServerThread extends Thread
 
     public void sendMessage(String message)
     {
-        // System.out.println("Envoi du message que quelqu'un a envoye: " + message);
         try {
             out.writeUTF(message);
             out.flush();
         } catch (IOException e) {
-            System.out.println("Erreur lors de l'envoi du message: " + e.getMessage());
+            System.out.println("[!] Erreur lors de l'envoi du message: " + message + " au client "
+                    + CLIENT_SOCKET.getInetAddress().getHostAddress() + ":" + CLIENT_SOCKET.getPort());
             closeClient();
+            SERVER.removeServerThreadByUsername(this);
             SERVER.removeServerThread(this);
+        }
+    }
+
+    public String receiveMessage()
+    {
+        try {
+            return in.readUTF();
+        } catch (IOException e) {
+            System.out.println("[!] Erreur lors de la réception du message du client "
+                    + CLIENT_SOCKET.getInetAddress().getHostAddress() + ":" + CLIENT_SOCKET.getPort());
+            closeClient();
+            SERVER.removeServerThreadByUsername(this);
+            SERVER.removeServerThread(this);
+            return null;
         }
     }
 
@@ -119,9 +134,25 @@ public class ServerThread extends Thread
             out.writeBoolean(status);
             out.flush();
         } catch (IOException e) {
-            System.out.println("Erreur lors de l'envoi du statut: " + e.getMessage());
+            System.out.println("[!] Erreur lors de l'envoi du statut " + status + " au client "
+                    + CLIENT_SOCKET.getInetAddress().getHostAddress() + ":" + CLIENT_SOCKET.getPort());
             closeClient();
+            SERVER.removeServerThreadByUsername(this);
             SERVER.removeServerThread(this);
+        }
+    }
+
+    public boolean receiveStatus()
+    {
+        try {
+            return in.readBoolean();
+        } catch (IOException e) {
+            System.out.println("[!] Erreur lors de la réception du statut du client "
+                    + CLIENT_SOCKET.getInetAddress().getHostAddress() + ":" + CLIENT_SOCKET.getPort());
+            closeClient();
+            SERVER.removeServerThreadByUsername(this);
+            SERVER.removeServerThread(this);
+            return false;
         }
     }
 
@@ -132,35 +163,28 @@ public class ServerThread extends Thread
                 + CLIENT_SOCKET.getInetAddress().getHostAddress() + ":" + CLIENT_SOCKET.getPort());
         sendMessage("\n[>] Veuillez entrer un nom d'utilisateur: ");
 
-        try {
-            boolean isUsernameValid = false;
-            do {
-                username = in.readUTF();
-                System.out.println("[o] Nom d'utilisateur reçu de " + CLIENT_SOCKET.getInetAddress().getHostAddress()
-                        + ":" + CLIENT_SOCKET.getPort() + ": " + username);
+        boolean isUsernameValid = false;
+        do {
+            username = receiveMessage();
+            System.out.println("[o] Nom d'utilisateur reçu de " + CLIENT_SOCKET.getInetAddress().getHostAddress()
+                    + ":" + CLIENT_SOCKET.getPort() + ": " + username);
 
-                if (SERVER.isUsernameTaken(username)) {
-                    sendMessage("[!] Ce nom d'utilisateur est déjà pris.");
-                    sendStatus(false);
-                } else if (username.equals("")) {
-                    sendMessage("[!] Le nom d'utilisateur ne peut pas être vide.");
-                    sendStatus(false);
-                } else {
-                    isUsernameValid = true;
-                }
-            } while (!isUsernameValid);
+            if (SERVER.isUsernameTaken(username)) {
+                sendMessage("[!] Ce nom d'utilisateur est déjà pris.");
+                sendStatus(false);
+            } else if (username.equals("")) {
+                sendMessage("[!] Le nom d'utilisateur ne peut pas être vide.");
+                sendStatus(false);
+            } else {
+                isUsernameValid = true;
+            }
+        } while (!isUsernameValid);
 
-            sendMessage("[o] Pas très original, mais bon.. Nom d'utilisateur accepté.");
-            sendStatus(true);
+        sendMessage("[o] Pas très original, mais bon.. Nom d'utilisateur accepté.");
+        sendStatus(true);
 
-            SERVER.addServerThreadByUsername(username, this);
-            // SERVER.broadcastMessage(username + " a rejoint la conversation.");
-        } catch (IOException e) {
-            System.out.println("Erreur lors de la demande de nom d'utilisateur: " + e.getMessage());
-            closeClient();
-            SERVER.removeServerThreadByUsername(username);
-            SERVER.removeServerThread(this);
-        }
+        SERVER.addServerThreadByUsername(username, this);
+        // SERVER.broadcastMessage(username + " a rejoint la conversation.");
 
         return username;
     }
