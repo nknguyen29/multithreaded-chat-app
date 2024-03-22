@@ -15,11 +15,11 @@ public class Client
     private MessageSender messageSender;
     private String username;
 
+    Scanner scanner = new Scanner(System.in);
+    
     // Flag to indicate if the client is closed
     // This is used to stop the messageReceiver and messageSender threads
-    private volatile boolean isClosed;
-
-    Scanner scanner = new Scanner(System.in);
+    private volatile boolean isClosed = false;
 
     public Client(String host, int port) throws ChatAppException
     {

@@ -141,10 +141,12 @@ public class Server
         // return serverThreadsByUsername.containsKey(username);
     }
 
-    public void broadcastMessage(String message)
+    public void broadcastMessage(String message, ServerThread sender)
     {
         for (ServerThread serverThread : serverThreads) {
-            serverThread.sendMessage(message);
+            if (!serverThread.equals(sender)) {
+                serverThread.sendMessage(message);
+            }
         }
     }
 

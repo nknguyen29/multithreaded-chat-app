@@ -44,13 +44,18 @@ public class ServerThread extends Thread
         return CLIENT_SOCKET;
     }
 
-    public void closeClientSocket()
-    {
+    public void closeClientSocket() {
+        System.out.println("[*] Fermeture du socket client " + CLIENT_SOCKET.getInetAddress().getHostAddress() + ":"
+                + CLIENT_SOCKET.getPort() + "connecté au thread serveur...");
         try {
             if (CLIENT_SOCKET != null) CLIENT_SOCKET.close();
+            System.out.println("[o] Socket client " + CLIENT_SOCKET.getInetAddress().getHostAddress() + ":"
+                    + CLIENT_SOCKET.getPort() + " fermé avec succès.");
         } catch (IOException e) {
-            System.out.println("Erreur lors de la fermeture du client: " + e.getMessage());
-            System.out.println("Attention: fuite mémoire potentielle.");
+            System.out.println("[!] Erreur lors de la fermeture du socket client "
+                    + CLIENT_SOCKET.getInetAddress().getHostAddress()
+                    + ":" + CLIENT_SOCKET.getPort());
+            System.out.println("    Attention: fuite mémoire potentielle.");
         }
     }
 
@@ -64,13 +69,17 @@ public class ServerThread extends Thread
         this.in = in;
     }
 
-    public void closeIn()
-    {
+    public void closeIn() {
+        System.out.println("[*] Fermeture du flux d'entrée du thread serveur du client "
+                + CLIENT_SOCKET.getInetAddress().getHostAddress() + ":" + CLIENT_SOCKET.getPort() + "...");
         try {
             if (in != null) in.close();
+            System.out.println("[o] Flux d'entrée " + CLIENT_SOCKET.getInetAddress().getHostAddress() + ":"
+                    + CLIENT_SOCKET.getPort() + " fermé avec succès.");
         } catch (IOException e) {
-            System.out.println("Erreur lors de la fermeture du flux d'entrée: " + e.getMessage());
-            System.out.println("Attention: fuite mémoire potentielle.");
+            System.out.println("[!] Erreur lors de la fermeture du flux d'entrée du thread serveur du client "
+                    + CLIENT_SOCKET.getInetAddress().getHostAddress() + ":" + CLIENT_SOCKET.getPort());
+            System.out.println("    Attention: fuite mémoire potentielle.");
         }
     }
 
@@ -84,23 +93,31 @@ public class ServerThread extends Thread
         this.out = out;
     }
 
-    public void closeOut()
-    {
+    public void closeOut() {
+        System.out.println("[*] Fermeture du flux de sortie du thread serveur du client "
+                + CLIENT_SOCKET.getInetAddress().getHostAddress() + ":" + CLIENT_SOCKET.getPort() + "...");
         try {
             if (out != null) out.close();
+            System.out.println("[o] Flux de sortie " + CLIENT_SOCKET.getInetAddress().getHostAddress() + ":"
+                    + CLIENT_SOCKET.getPort() + " fermé avec succès.");
         } catch (IOException e) {
-            System.out.println("Erreur lors de la fermeture du flux de sortie: " + e.getMessage());
-            System.out.println("Attention: fuite mémoire potentielle.");
+            System.out.println("[!] Erreur lors de la fermeture du flux de sortie du thread serveur du client "
+                    + CLIENT_SOCKET.getInetAddress().getHostAddress() + ":" + CLIENT_SOCKET.getPort());
+            System.out.println("    Attention: fuite mémoire potentielle.");
         }
     }
 
     public void closeServerThread()
     {
+        System.out.println("[*] Fermeture du thread serveur du client "
+                + CLIENT_SOCKET.getInetAddress().getHostAddress() + ":" + CLIENT_SOCKET.getPort() + "...");
         closeIn();
         closeOut();
         closeClientSocket();
         SERVER.removeServerThreadByUsername(this);
         SERVER.removeServerThread(this);
+        System.out.println("[o] Thread serveur du client " + CLIENT_SOCKET.getInetAddress().getHostAddress() + ":"
+                + CLIENT_SOCKET.getPort() + " fermé avec succès.");
     }
 
     public void sendMessage(String message)
@@ -193,7 +210,7 @@ public class ServerThread extends Thread
                 System.out.println(
                         "[o] Message reçu de " + username + ": <" + message.substring(0, Math.min(10, message.length()))
                                 + (message.length() > 10 ? "..." : "") + ">");
-                // SERVER.broadcastMessage(username + " a dit: " + message);
+                SERVER.broadcastMessage("[" + username + "] " + message, this);
             } while (!message.equals("!exit"));
 
             System.out.println("[*] Déconnexion de " + username);
