@@ -99,6 +99,11 @@ public class Client
         }
     }
 
+    // TODO : enlever les espaces avant et après le pseudo
+
+    // TODO : checker maj min dans le pseudo
+
+
     public void runClient()
     {
         System.out.println("Connecté au serveur " + HOST + " sur le port " + PORT);

@@ -100,12 +100,12 @@ public class Server
             return 2; // username is a reserved keyword
         }
         else {
-            connectedUsernames.add(username);
+            connectedUsernames.add(username); 
             return 0; // username is available
         }
     }
 
-    public int removeUser(String username)
+    public int removeUser(String username) 
     {
         if (connectedUsernames.contains(username))
         {
@@ -124,7 +124,7 @@ public class Server
         try {
             System.out.print("Serveur en écoute sur le port " + PORT);
             System.out.println(" à l'adresse " + serverSocket.getInetAddress().getHostAddress());
-            System.out.println("[CTRL+C pour arrêter le serveur]");
+            System.out.println("[CTRL+C pour arrêter le serveur]"); // TODO : interface
 
             while (true) {
                 Socket socket = serverSocket.accept();
