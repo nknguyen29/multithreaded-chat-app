@@ -22,18 +22,22 @@ public class Client
 
         try {
             clientSocket = new Socket(HOST, PORT);
+            System.out.println("[o] Connexion établie avec succès.");
         } catch (UnknownHostException e) {
-            System.out.println("Hôte inconnu: " + HOST);
+            System.out.println("[!] Connexion impossible: hôte " + HOST + " inconnu.");
         } catch (ConnectException e) {
-            System.out.println("Connexion refusée: le serveur " + HOST + " sur le port " + PORT + " n'est pas accessible.");
+            System.out.println("[!] Connexion impossible: le serveur " + HOST + " sur le port " + PORT + " est injoignable.");
         } catch (SecurityException e) {
-            System.out.println("Accès refusé: le port " + PORT + " est protégé par un pare-feu.");
+            System.out.println("[!] Connexion impossible: le port " + PORT + " est protégé par un pare-feu.");
         } catch (IOException e) {
-            System.out.println("Erreur lors de la connexion au serveur: " + e.getMessage());
+            System.out.println("[!] Erreur lors de la connexion au serveur.");
         }
 
-        messageReceiver = new MessageReceiver(this);
-        messageSender = new MessageSender(this);
+        if (clientSocket != null)
+        {
+            messageReceiver = new MessageReceiver(this);
+            messageSender = new MessageSender(this);
+        }
     }
 
     public String getHost()
@@ -112,6 +116,30 @@ public class Client
         messageSender.start();
     }
 
+    private static void printTitle()
+    {
+        String title = "▒█▀▀▀█ ▒█▀▀█ █▀▀█ █▀▀█ - Application Client-Serveur\n"
+                     + "░▀▀▀▄▄ ▒█▄▄▀ █▄▀█ ░░▀▄ - de Chat Multithreaded\n"
+                     + "▒█▄▄▄█ ▒█░▒█ █▄▄█ █▄▄█ - avec des Sockets en Java";
+
+        String authors = "MOUDOUGANNANE Adhavane, NGUYEN Nam Khanh";
+        String date = "2024-03-25";
+
+        String course = "SR03 - Architecture des applications internet";
+        String university = "Université de Technologie de Compiègne (UTC)";
+
+        String client = "█▀▀ █░░ █ █▀▀ █▄░█ ▀█▀ - Client\n"
+                      + "█▄▄ █▄▄ █ █▄▄ █░▀█ ░█░ - de Chat";
+
+        System.out.println("\n" + title);
+        System.out.println("\n" + authors);
+        System.out.println(date);
+        System.out.println("\n" + course);
+        System.out.println(university);
+        System.out.println("\n\n" + client);
+        System.out.println();
+    }
+
     public static void main(String[] args)
     {
         if (args.length < 2)
@@ -135,6 +163,17 @@ public class Client
             System.exit(1);
         }
 
-        new Client(host, port).runClient();
+        printTitle();
+
+        Client client = new Client(host, port);
+        if (client.getClientSocket() != null)
+        {
+            client.runClient();
+            client.closeClient();
+        }
+
+        System.out.println("\n\nMerci d'avoir utilisé notre application !");
+        System.out.println("À bientôt !");
+        System.exit(0);
     }
 }

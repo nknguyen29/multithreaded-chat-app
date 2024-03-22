@@ -111,16 +111,6 @@ public class Server
         }
     }
 
-    private void addShutdownHook()
-    {
-        Runtime.getRuntime().addShutdownHook(new Thread() {
-            public void run()
-            {
-                closeServer();
-            }
-        });
-    }
-
     public void runServer()
     {
         try {
@@ -129,11 +119,9 @@ public class Server
             System.out.println("[>] Appuyez sur Ctrl + C pour arrêter le serveur.");
             System.out.println("[*] En attente de connexions...");
 
-            addShutdownHook(); // Fermer le serveur proprement lors de l'arrêt
-
             while (true) {
                 Socket socket = serverSocket.accept();
-                System.out.println("Nouvelle connexion: " + socket.getInetAddress().getHostAddress());
+                System.out.println("[o] Connexion établie avec " + socket.getInetAddress().getHostAddress());
 
                 ServerThread serverThread = new ServerThread(this, socket);
                 addServerThread(serverThread);
@@ -141,8 +129,6 @@ public class Server
             }
         } catch (IOException e) {
             System.out.println("[!] Erreur lors de l'écoute sur le port " + PORT);
-        } finally {
-            closeServer();
         }
     }
 
@@ -205,10 +191,14 @@ public class Server
         printTitle();
 
         Server server = new Server(port);
-
-        if (server.getServerSocket() != null) {
+        if (server.getServerSocket() != null)
+        {
             server.runServer();
             server.closeServer();
         }
+
+        System.out.println("\n\nMerci d'avoir utilisé notre application !");
+        System.out.println("À bientôt !");
+        System.exit(0);
     }
 }
