@@ -13,16 +13,19 @@ public class Server
 
     public Server(int port)
     {
+        System.out.println("[*] Initialisation du serveur...");
+
         PORT = port;
 
         try {
             serverSocket = new ServerSocket(PORT);
+            System.out.println("[o] Serveur initialisé avec succès.");
         } catch (BindException e) {
-            System.out.println("Adresse déjà utilisée: le port " + PORT + " est déjà utilisé par un autre processus.");
+            System.out.println("[!] Accès refusé: le port " + PORT + " est déjà utilisé par un autre processus.");
         } catch (SecurityException e) {
-            System.out.println("Accès refusé: le port " + PORT + " est protégé par un pare-feu.");
+            System.out.println("[!] Accès refusé: le port " + PORT + " est protégé par un pare-feu.");
         } catch (IOException e) {
-            System.out.println("Erreur lors de la création du serveur: " + e.getMessage());
+            System.out.println("[!] Erreur lors de la création du serveur.");
         }
     }
 
@@ -183,7 +186,10 @@ public class Server
         printTitle();
 
         Server server = new Server(port);
-        server.runServer();
-        server.closeServer();
+
+        if (server.getServerSocket() != null) {
+            server.runServer();
+            server.closeServer();
+        }
     }
 }
