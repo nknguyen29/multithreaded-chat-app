@@ -62,7 +62,7 @@ public class MessageReceiver extends Thread
             return in.readUTF();
         } catch (SocketException e) {
             if (e.getMessage().equals("Connection reset")) {
-                throw new ChatAppException("\n[!] Connexion perdue avec le serveur\n"
+                throw new ChatAppException("\r[!] Connexion perdue avec le serveur\n"
                         + "    Vérifiez que le serveur est toujours en ligne.");
             } else {
                 throw new ChatAppException("[!] Erreur lors de la réception d'un message pour le client "
@@ -97,7 +97,7 @@ public class MessageReceiver extends Thread
             if (!CLIENT.isClosed()) {
                 System.out.println(e.getMessage());
                 CLIENT.closeClient();
-                System.out.println("DEBUG: MSGRECV: CLIENT CLOSED");
+                System.out.println("[>] Appuyez sur Entrée pour quitter.");
             }
         }
     }

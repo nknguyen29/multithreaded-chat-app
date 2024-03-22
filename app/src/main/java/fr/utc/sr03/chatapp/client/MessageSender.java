@@ -66,7 +66,6 @@ public class MessageSender extends Thread
     {
         System.out.println("[*] Fermeture du thread émetteur de messages...");
         closeOut();
-        scanner.close();
         System.out.println("[o] Thread émetteur de messages fermé avec succès.");
     }
 
@@ -101,10 +100,10 @@ public class MessageSender extends Thread
         try {
             do {
                 System.out.print("[ " + CLIENT.getUsername() + " ] ");
+
                 message = scanner.nextLine();
-                System.out.println("ALERT 1");
-                if (CLIENT.isClosed()){
-                    System.out.println("ALERT 2");
+                if (CLIENT.isClosed()) {
+                    System.out.print("\033[F"); // Move cursor up one line
                     break;
                 }
                 sendMessage(message);
@@ -118,7 +117,6 @@ public class MessageSender extends Thread
             if (!CLIENT.isClosed()) {
                 System.out.println(e.getMessage());
                 CLIENT.closeClient();
-                System.out.println("DEBUG: MSGSEND: CLIENT CLOSED");
             }
         }
     }
