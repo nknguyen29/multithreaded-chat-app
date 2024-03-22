@@ -21,6 +21,8 @@ public class ServerThread extends Thread
         CLIENT_SOCKET = clientSocket;
 
         try {
+            System.out.println("[*] Création des flux d'entrée/sortie pour le client "
+                    + clientSocket.getInetAddress().getHostAddress() + ":" + clientSocket.getPort());
             in = new DataInputStream(CLIENT_SOCKET.getInputStream());
             out = new DataOutputStream(CLIENT_SOCKET.getOutputStream());
             System.out.println("[o] Thread serveur initialisé avec succès pour le client "
@@ -187,14 +189,13 @@ public class ServerThread extends Thread
             String message = "";
             do {
                 message = receiveMessage();
-                System.out.println("Message reçu: " + message);
+                System.out.println("[o] Message reçu de " + username + ": " + message);
                 // SERVER.broadcastMessage(username + " a dit: " + message);
             } while (!message.equals("!exit"));
 
-            System.out.println("Fermeture de la connexion avec " + username);
+            System.out.println("[*] Déconnexion de " + username);
         } catch (ChatAppException e) {
-            e.printStackTrace();
-            System.out.println("Erreur dans le serveur: 5555");
+            System.out.println(e.getMessage());
         } finally {
             closeServerThread();
         }

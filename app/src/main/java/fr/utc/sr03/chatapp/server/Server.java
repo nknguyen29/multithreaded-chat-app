@@ -4,6 +4,8 @@ import java.net.*;
 import java.io.*;
 import java.util.*;
 
+import fr.utc.sr03.chatapp.ChatAppException;
+
 public class Server
 {
     private final int PORT;
@@ -11,7 +13,7 @@ public class Server
     private HashSet<ServerThread> serverThreads = new HashSet<ServerThread>();
     private HashMap<String, ServerThread> serverThreadsByUsername = new HashMap<String, ServerThread>();
 
-    public Server(int port)
+    public Server(int port) throws ChatAppException
     {
         System.out.println("[*] Initialisation du serveur...");
 
@@ -19,13 +21,14 @@ public class Server
 
         try {
             serverSocket = new ServerSocket(PORT);
-            System.out.println("[o] Serveur initialisé avec succès.");
+            System.out.println("[o] Serveur initialisé avec succès sur le port " + PORT);
         } catch (BindException e) {
-            System.out.println("[!] Accès refusé: le port " + PORT + " est déjà utilisé par un autre processus.");
+            throw new ChatAppException(
+                    "[!] Accès refusé: le port " + PORT + " est déjà utilisé par un autre processus.");
         } catch (SecurityException e) {
-            System.out.println("[!] Accès refusé: le port " + PORT + " est protégé par un pare-feu.");
+            throw new ChatAppException("[!] Accès refusé: le port " + PORT + " est protégé par un pare-feu.");
         } catch (IOException e) {
-            System.out.println("[!] Erreur lors de la création du serveur.");
+            throw new ChatAppException("[!] Erreur lors de la création du serveur.");
         }
     }
 
@@ -82,7 +85,7 @@ public class Server
 
         System.out.println("[*] Fermeture des connexions clients...");
         for (ServerThread serverThread : serverThreads) {
-            serverThread.closeClient();
+            serverThread.closeServerThread();
             removeServerThread(serverThread);
         }
         System.out.println("[o] Connexions clients fermées avec succès.");
@@ -145,21 +148,13 @@ public class Server
         }
     }
 
-    public void runServer()
+    public void runServer() throws ChatAppException
     {
         try {
             System.out.println("[o] Serveur en écoute sur le port " + PORT
                     + " à l'adresse " + InetAddress.getLocalHost().getHostAddress());
             System.out.println("[>] Appuyez sur Ctrl + C pour arrêter le serveur.");
             System.out.println("[*] En attente de connexions...");
-
-            Runtime.getRuntime().addShutdownHook(new Thread() {
-                @Override
-                public void run()
-                {
-                    closeServer();
-                }
-            });
 
             while (true) {
                 Socket socket = serverSocket.accept();
@@ -170,8 +165,10 @@ public class Server
                 addServerThread(serverThread);
                 serverThread.start();
             }
+        } catch (UnknownHostException e) {
+            throw new ChatAppException("[!] Erreur lors de la récupération de l'adresse IP de la machine hôte.");
         } catch (IOException e) {
-            System.out.println("[!] Erreur lors de l'écoute sur le port " + PORT);
+            throw new ChatAppException("[!] Erreur lors de l'écoute sur le port " + PORT);
         }
     }
 
@@ -233,11 +230,12 @@ public class Server
 
         printTitle();
 
-        Server server = new Server(port);
-        if (server.getServerSocket() != null)
-        {
+        try {
+            Server server = new Server(port);
             server.runServer();
             server.closeServer();
+        } catch (ChatAppException e) {
+            System.out.println(e.getMessage());
         }
 
         System.out.println("\n\nMerci d'avoir utilisé notre application !");
