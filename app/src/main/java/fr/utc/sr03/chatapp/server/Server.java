@@ -9,7 +9,7 @@ public class Server
     private final int PORT;
     private ServerSocket serverSocket;
     private HashSet<ServerThread> serverThreads = new HashSet<ServerThread>();
-    private HashSet<String> connectedUsernames = new HashSet<String>();
+    private HashMap<String, ServerThread> serverThreadsByUsername = new HashMap<String, ServerThread>();
 
     public Server(int port)
     {
@@ -63,11 +63,17 @@ public class Server
     public void addServerThread(ServerThread serverThread)
     {
         serverThreads.add(serverThread);
+        System.out.println("[o] Nouveau thread serveur ajouté pour le client "
+                + serverThread.getClientSocket().getInetAddress().getHostAddress() + ":"
+                + serverThread.getClientSocket().getPort());
     }
 
     public void removeServerThread(ServerThread serverThread)
     {
         serverThreads.remove(serverThread);
+        System.out.println("[o] Thread serveur retiré pour le client "
+                + serverThread.getClientSocket().getInetAddress().getHostAddress() + ":"
+                + serverThread.getClientSocket().getPort());
     }
 
     public void closeServerThreads()
@@ -87,21 +93,43 @@ public class Server
         return connectedUsernames;
     }
 
-    public void addConnectedUsername(String username)
+    public void addServerThreadByUsername(String username, ServerThread serverThread)
     {
-        connectedUsernames.add(username);
+        serverThreadsByUsername.put(username, serverThread);
+        System.out.println("[o] Association du thread serveur avec le nom d'utilisateur: "
+                + username);
     }
 
-    public void removeConnectedUsername(String username)
+    public void removeServerThreadByUsername(String username)
     {
-        // No need to check if the username is in the set
-        // because the remove method does nothing if the element is not present.
-        connectedUsernames.remove(username);
+        // No need to check if the username is in the map
+        // because the remove method does nothing if the key is not present.
+        serverThreadsByUsername.remove(username);
+        System.out.println("[o] Dissociation du thread serveur avec le nom d'utilisateur: "
+                + username);
+    }
+
+    public String findUsernameByServerThread(ServerThread serverThread)
+    {
+        for (Map.Entry<String, ServerThread> entry : serverThreadsByUsername.entrySet()) {
+            if (entry.getValue().equals(serverThread)) {
+                return entry.getKey();
+            }
+        }
+        return null;
+    }
+
+    public void removeServerThreadByUsername(ServerThread serverThread)
+    {
+        String username = findUsernameByServerThread(serverThread);
+        if (username != null) {
+            removeServerThreadByUsername(username);
+        }
     }
 
     public boolean isUsernameTaken(String username)
     {
-        return connectedUsernames.contains(username);
+        return serverThreadsByUsername.containsKey(username);
     }
 
     public void broadcastMessage(String message)
