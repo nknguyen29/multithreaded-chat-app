@@ -106,9 +106,10 @@ public class Server
     public void runServer()
     {
         try {
-            System.out.print("Serveur en écoute sur le port " + PORT);
-            System.out.println(" à l'adresse " + serverSocket.getInetAddress().getHostAddress());
-            System.out.println("[CTRL+C pour arrêter le serveur]");
+            System.out.println("[>] Serveur en écoute sur le port " + PORT
+                    + " à l'adresse " + InetAddress.getLocalHost().getHostAddress());
+            System.out.println("[>] Appuyez sur Ctrl + C pour arrêter le serveur.");
+            System.out.println("[*] En attente de connexions...");
 
             while (true) {
                 Socket socket = serverSocket.accept();
@@ -129,6 +130,30 @@ public class Server
     {
         closeServerThreads();
         closeServerSocket();
+    }
+
+    private static void printTitle()
+    {
+        String title = "▒█▀▀▀█ ▒█▀▀█ █▀▀█ █▀▀█ - Application Client-Serveur\n"
+                     + "░▀▀▀▄▄ ▒█▄▄▀ █▄▀█ ░░▀▄ - de Chat Multithreaded\n"
+                     + "▒█▄▄▄█ ▒█░▒█ █▄▄█ █▄▄█ - avec des Sockets en Java";
+
+        String authors = "MOUDOUGANNANE Adhavane, NGUYEN Nam Khanh";
+        String date = "2024-03-25";
+
+        String course = "SR03 - Architecture des applications internet";
+        String university = "Université de Technologie de Compiègne (UTC)";
+
+        String server = "█▀ █▀▀ █▀█ █░█ █▀▀ █░█ █▀█ - Serveur\n"
+                      + "▄█ ██▄ █▀▄ ▀▄▀ ██▄ █▄█ █▀▄ - de Chat";
+
+        System.out.println("\n" + title);
+        System.out.println("\n" + authors);
+        System.out.println(date);
+        System.out.println("\n" + course);
+        System.out.println(university);
+        System.out.println("\n" + server);
+        System.out.println("\n");
     }
 
     public static void main(String[] args)
@@ -155,6 +180,10 @@ public class Server
             System.exit(1);
         }
 
-        new Server(port).runServer();
+        printTitle();
+
+        Server server = new Server(port);
+        server.runServer();
+        server.closeServer();
     }
 }
