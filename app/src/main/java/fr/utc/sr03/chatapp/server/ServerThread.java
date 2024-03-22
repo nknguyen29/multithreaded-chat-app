@@ -26,8 +26,7 @@ public class ServerThread extends Thread
         } catch (IOException e) {
             System.out.println("[!] Erreur lors de la création des flux d'entrée/sortie pour le client "
                     + clientSocket.getInetAddress().getHostAddress() + ":" + clientSocket.getPort());
-            closeClient();
-            SERVER.removeServerThread(this);
+            closeServerThread();
         }
     }
 
@@ -91,11 +90,13 @@ public class ServerThread extends Thread
         }
     }
 
-    public void closeClient()
+    public void closeServerThread()
     {
         closeIn();
         closeOut();
         closeClientSocket();
+        SERVER.removeServerThreadByUsername(this);
+        SERVER.removeServerThread(this);
     }
 
     public void sendMessage(String message)
@@ -106,9 +107,7 @@ public class ServerThread extends Thread
         } catch (IOException e) {
             System.out.println("[!] Erreur lors de l'envoi du message: " + message + " au client "
                     + CLIENT_SOCKET.getInetAddress().getHostAddress() + ":" + CLIENT_SOCKET.getPort());
-            closeClient();
-            SERVER.removeServerThreadByUsername(this);
-            SERVER.removeServerThread(this);
+            closeServerThread();
         }
     }
 
@@ -119,9 +118,8 @@ public class ServerThread extends Thread
         } catch (IOException e) {
             System.out.println("[!] Erreur lors de la réception du message du client "
                     + CLIENT_SOCKET.getInetAddress().getHostAddress() + ":" + CLIENT_SOCKET.getPort());
-            closeClient();
-            SERVER.removeServerThreadByUsername(this);
-            SERVER.removeServerThread(this);
+            closeServerThread();
+
             return null;
         }
     }
@@ -136,9 +134,7 @@ public class ServerThread extends Thread
         } catch (IOException e) {
             System.out.println("[!] Erreur lors de l'envoi du statut " + status + " au client "
                     + CLIENT_SOCKET.getInetAddress().getHostAddress() + ":" + CLIENT_SOCKET.getPort());
-            closeClient();
-            SERVER.removeServerThreadByUsername(this);
-            SERVER.removeServerThread(this);
+            closeServerThread();
         }
     }
 
@@ -149,9 +145,7 @@ public class ServerThread extends Thread
         } catch (IOException e) {
             System.out.println("[!] Erreur lors de la réception du statut du client "
                     + CLIENT_SOCKET.getInetAddress().getHostAddress() + ":" + CLIENT_SOCKET.getPort());
-            closeClient();
-            SERVER.removeServerThreadByUsername(this);
-            SERVER.removeServerThread(this);
+            closeServerThread();
             return false;
         }
     }
@@ -172,7 +166,7 @@ public class ServerThread extends Thread
             if (SERVER.isUsernameTaken(username)) {
                 sendMessage("[!] Ce nom d'utilisateur est déjà pris.");
                 sendStatus(false);
-            } else if (username.equals("")) {
+            } else if (username.isEmpty()) {
                 sendMessage("[!] Le nom d'utilisateur ne peut pas être vide.");
                 sendStatus(false);
             } else {
@@ -195,7 +189,7 @@ public class ServerThread extends Thread
         try {
             String username = askUsername();
 
-        String message = "";
+            String message = "";
             do {
                 message = in.readUTF();
                 System.out.println("Message reçu: " + message);
@@ -206,9 +200,7 @@ public class ServerThread extends Thread
         } catch (IOException e) {
             System.out.println("Erreur dans le serveur: 5555");
         } finally {
-            closeClient();
-            SERVER.removeServerThreadByUsername(this);
-            SERVER.removeServerThread(this);
+            closeServerThread();
         }
     }
 }
