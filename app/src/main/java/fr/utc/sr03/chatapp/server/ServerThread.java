@@ -12,14 +12,20 @@ public class ServerThread extends Thread
 
     public ServerThread(Server server, Socket clientSocket)
     {
+        System.out.println("[*] Initialisation d'un nouveau thread serveur pour le client "
+                + clientSocket.getInetAddress().getHostAddress() + ":" + clientSocket.getPort());
+
         SERVER = server;
         CLIENT_SOCKET = clientSocket;
 
         try {
             in = new DataInputStream(CLIENT_SOCKET.getInputStream());
             out = new DataOutputStream(CLIENT_SOCKET.getOutputStream());
+            System.out.println("[o] Thread serveur initialisé avec succès pour le client "
+                    + clientSocket.getInetAddress().getHostAddress() + ":" + clientSocket.getPort());
         } catch (IOException e) {
-            System.out.println("Erreur lors de la création des flux d'entrée/sortie: " + e.getMessage());
+            System.out.println("[!] Erreur lors de la création des flux d'entrée/sortie pour le client "
+                    + clientSocket.getInetAddress().getHostAddress() + ":" + clientSocket.getPort());
             closeClient();
             SERVER.removeServerThread(this);
         }

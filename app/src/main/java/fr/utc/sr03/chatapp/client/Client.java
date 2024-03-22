@@ -70,13 +70,6 @@ public class Client
         }
     }
 
-    public void closeClient()
-    {
-        messageReceiver.closeMessageReceiver();
-        messageSender.closeMessageSender();
-        closeClientSocket();
-    }
-
     public String getUsername()
     {
         return username;
@@ -114,6 +107,13 @@ public class Client
         replyUsername();
         messageReceiver.start();
         messageSender.start();
+    }
+
+    public void closeClient()
+    {
+        messageReceiver.closeMessageReceiver();
+        messageSender.closeMessageSender();
+        closeClientSocket();
     }
 
     private static void printTitle()

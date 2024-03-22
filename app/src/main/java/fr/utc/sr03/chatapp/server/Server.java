@@ -121,7 +121,8 @@ public class Server
 
             while (true) {
                 Socket socket = serverSocket.accept();
-                System.out.println("[o] Connexion établie avec " + socket.getInetAddress().getHostAddress());
+                System.out.println("[o] Connexion établie avec " + socket.getInetAddress().getHostAddress() + ":"
+                        + socket.getPort());
 
                 ServerThread serverThread = new ServerThread(this, socket);
                 addServerThread(serverThread);
