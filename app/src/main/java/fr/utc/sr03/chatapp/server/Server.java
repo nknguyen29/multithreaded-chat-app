@@ -46,11 +46,12 @@ public class Server
 
     public void closeServerSocket()
     {
-        System.out.println("Arrêt du serveur.");
+        System.out.println("[*] Fermeture du socket serveur...");
         try {
             serverSocket.close();
+            System.out.println("[o] Socket serveur fermé avec succès.");
         } catch (IOException e) {
-            System.out.println("Erreur lors de la fermeture du serveur: " + e.getMessage());
+            System.out.println("[!] Erreur lors de la fermeture du socket serveur.");
         }
     }
 
@@ -71,10 +72,14 @@ public class Server
 
     public void closeServerThreads()
     {
+        if (serverThreads.isEmpty()) return;
+
+        System.out.println("[*] Fermeture des connexions clients...");
         for (ServerThread serverThread : serverThreads) {
             serverThread.closeClient();
             removeServerThread(serverThread);
         }
+        System.out.println("[o] Connexions clients fermées avec succès.");
     }
 
     public HashSet<String> getConnectedUsernames()
@@ -106,13 +111,25 @@ public class Server
         }
     }
 
+    private void addShutdownHook()
+    {
+        Runtime.getRuntime().addShutdownHook(new Thread() {
+            public void run()
+            {
+                closeServer();
+            }
+        });
+    }
+
     public void runServer()
     {
         try {
-            System.out.println("[>] Serveur en écoute sur le port " + PORT
+            System.out.println("[o] Serveur en écoute sur le port " + PORT
                     + " à l'adresse " + InetAddress.getLocalHost().getHostAddress());
             System.out.println("[>] Appuyez sur Ctrl + C pour arrêter le serveur.");
             System.out.println("[*] En attente de connexions...");
+
+            addShutdownHook(); // Fermer le serveur proprement lors de l'arrêt
 
             while (true) {
                 Socket socket = serverSocket.accept();
@@ -123,7 +140,7 @@ public class Server
                 serverThread.start();
             }
         } catch (IOException e) {
-            System.out.println("Erreur lors de l'écoute du serveur: " + e.getMessage());
+            System.out.println("[!] Erreur lors de l'écoute sur le port " + PORT);
         } finally {
             closeServer();
         }
@@ -131,8 +148,10 @@ public class Server
 
     public void closeServer()
     {
+        System.out.println("[*] Arrêt du serveur...");
         closeServerThreads();
         closeServerSocket();
+        System.out.println("[o] Serveur arrêté avec succès.");
     }
 
     private static void printTitle()
@@ -155,8 +174,8 @@ public class Server
         System.out.println(date);
         System.out.println("\n" + course);
         System.out.println(university);
-        System.out.println("\n" + server);
-        System.out.println("\n");
+        System.out.println("\n\n" + server);
+        System.out.println();
     }
 
     public static void main(String[] args)
