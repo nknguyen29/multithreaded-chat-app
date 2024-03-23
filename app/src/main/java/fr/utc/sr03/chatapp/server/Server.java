@@ -13,6 +13,9 @@ public class Server
     private HashSet<ServerThread> serverThreads = new HashSet<ServerThread>();
     private HashMap<String, ServerThread> serverThreadsByUsername = new HashMap<String, ServerThread>();
 
+    private volatile boolean isClosed = false;
+    private Thread shutdownHook;
+
     public Server(int port) throws ChatAppException
     {
         System.out.println("[*] Initialisation du serveur...");
@@ -30,6 +33,18 @@ public class Server
         } catch (IOException e) {
             throw new ChatAppException("[!] Erreur lors de la création du serveur.");
         }
+
+        isClosed = false;
+        shutdownHook = new Thread() {
+            public void run()
+            {
+                closeServer();
+
+                System.out.println("\n\nMerci d'avoir utilisé notre application !");
+                System.out.println("À bientôt !");
+            }
+        };
+        Runtime.getRuntime().addShutdownHook(shutdownHook);
     }
 
     public int getPort()
@@ -146,6 +161,26 @@ public class Server
         // return serverThreadsByUsername.containsKey(username);
     }
 
+    public synchronized boolean isClosed()
+    {
+        return isClosed;
+    }
+
+    public synchronized void setClosed(boolean closed)
+    {
+        isClosed = closed;
+    }
+
+    public Thread getShutdownHook()
+    {
+        return shutdownHook;
+    }
+
+    public void setShutdownHook(Thread shutdownHook)
+    {
+        this.shutdownHook = shutdownHook;
+    }
+
     public void broadcastMessage(String message)
     {
         for (ServerThread serverThread : serverThreads) {
@@ -182,12 +217,16 @@ public class Server
         } catch (UnknownHostException e) {
             throw new ChatAppException("[!] Erreur lors de la récupération de l'adresse IP de la machine hôte.");
         } catch (IOException e) {
-            throw new ChatAppException("[!] Erreur lors de l'écoute sur le port " + PORT);
+            if (!isClosed()) {
+                throw new ChatAppException("[!] Erreur lors de l'écoute sur le port " + PORT);
+            }
         }
     }
 
     public void closeServer()
     {
+        isClosed = true;
+
         System.out.println("[*] Arrêt du serveur...");
         closeServerThreads();
         closeServerSocket();
@@ -247,13 +286,24 @@ public class Server
         try {
             Server server = new Server(port);
             server.runServer();
-            server.closeServer();
+            if (!server.isClosed())
+            {
+                server.closeServer();
+
+                System.out.println("\n\nMerci d'avoir utilisé notre application !");
+                System.out.println("À bientôt !");
+                System.exit(0);
+            }
+
+            while (server.getShutdownHook().isAlive()) {
+                // Wait for the shutdown hook to finish.
+            }
         } catch (ChatAppException e) {
             System.out.println(e.getMessage());
-        }
 
-        System.out.println("\n\nMerci d'avoir utilisé notre application !");
-        System.out.println("À bientôt !");
-        System.exit(0);
+            System.out.println("\n\nMerci d'avoir utilisé notre application !");
+            System.out.println("À bientôt !");
+            System.exit(0);
+        }
     }
 }
