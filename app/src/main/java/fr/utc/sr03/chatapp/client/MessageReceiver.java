@@ -20,6 +20,8 @@ public class MessageReceiver extends Thread
             throw new ChatAppException("[!] Erreur lors de la création du flux d'entrée pour le client "
                     + socket.getInetAddress().getHostAddress() + ":" + socket.getPort());
         }
+
+        setDaemon(true);
     }
 
     public Client getClient()
@@ -96,11 +98,8 @@ public class MessageReceiver extends Thread
                 System.out.print("[ " + CLIENT.getUsername() + " ] ");
             } while (true);
         } catch (ChatAppException e) {
-            if (!CLIENT.isClosed()) {
-                System.out.println(e.getMessage());
-                CLIENT.closeClient();
-                System.out.println("[>] Appuyez sur Entrée pour quitter.");
-            }
+            System.out.println(e.getMessage());
+            CLIENT.closeClient();
         }
     }
 }
