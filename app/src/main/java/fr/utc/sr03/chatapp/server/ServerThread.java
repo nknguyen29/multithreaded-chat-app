@@ -3,26 +3,34 @@ package fr.utc.sr03.chatapp.server;
 import java.io.*;
 import java.net.*;
 
+import fr.utc.sr03.chatapp.ChatAppException;
+
 public class ServerThread extends Thread
 {
     private final Server SERVER;
     private final Socket CLIENT_SOCKET;
-
     private DataInputStream in;
     private DataOutputStream out;
 
-    public ServerThread(Server server, Socket socket)
+    public ServerThread(Server server, Socket clientSocket)
     {
+        System.out.println("[*] Initialisation d'un nouveau thread serveur pour le client "
+                + clientSocket.getInetAddress().getHostAddress() + ":" + clientSocket.getPort());
+
         SERVER = server;
-        CLIENT_SOCKET = socket;
+        CLIENT_SOCKET = clientSocket;
 
         try {
+            System.out.println("[*] Création des flux d'entrée/sortie pour le thread serveur du client "
+                    + clientSocket.getInetAddress().getHostAddress() + ":" + clientSocket.getPort());
             in = new DataInputStream(CLIENT_SOCKET.getInputStream());
             out = new DataOutputStream(CLIENT_SOCKET.getOutputStream());
+            System.out.println("[o] Thread serveur initialisé avec succès pour le client "
+                    + clientSocket.getInetAddress().getHostAddress() + ":" + clientSocket.getPort());
         } catch (IOException e) {
-            System.out.println("Erreur lors de la création des flux d'entrée/sortie: " + e.getMessage());
-            closeClient();
-            SERVER.removeServerThread(this);
+            System.out.println("[!] Erreur lors de la création des flux d'entrée/sortie pour le thread serveur du client "
+                    + clientSocket.getInetAddress().getHostAddress() + ":" + clientSocket.getPort());
+            closeServerThread();
         }
     }
 
@@ -36,13 +44,18 @@ public class ServerThread extends Thread
         return CLIENT_SOCKET;
     }
 
-    public void closeClientSocket()
-    {
+    public void closeClientSocket() {
+        System.out.println("[*] Fermeture du socket client " + CLIENT_SOCKET.getInetAddress().getHostAddress() + ":"
+                + CLIENT_SOCKET.getPort() + "connecté au thread serveur...");
         try {
             if (CLIENT_SOCKET != null) CLIENT_SOCKET.close();
+            System.out.println("[o] Socket client " + CLIENT_SOCKET.getInetAddress().getHostAddress() + ":"
+                    + CLIENT_SOCKET.getPort() + " fermé avec succès.");
         } catch (IOException e) {
-            System.out.println("Erreur lors de la fermeture du client: " + e.getMessage());
-            System.out.println("Attention: fuite mémoire potentielle.");
+            System.out.println("[!] Erreur lors de la fermeture du socket client "
+                    + CLIENT_SOCKET.getInetAddress().getHostAddress()
+                    + ":" + CLIENT_SOCKET.getPort());
+            System.out.println("    Attention: fuite mémoire potentielle.");
         }
     }
 
@@ -56,13 +69,17 @@ public class ServerThread extends Thread
         this.in = in;
     }
 
-    public void closeIn()
-    {
+    public void closeIn() {
+        System.out.println("[*] Fermeture du flux d'entrée du thread serveur du client "
+                + CLIENT_SOCKET.getInetAddress().getHostAddress() + ":" + CLIENT_SOCKET.getPort() + "...");
         try {
             if (in != null) in.close();
+            System.out.println("[o] Flux d'entrée " + CLIENT_SOCKET.getInetAddress().getHostAddress() + ":"
+                    + CLIENT_SOCKET.getPort() + " fermé avec succès.");
         } catch (IOException e) {
-            System.out.println("Erreur lors de la fermeture du flux d'entrée: " + e.getMessage());
-            System.out.println("Attention: fuite mémoire potentielle.");
+            System.out.println("[!] Erreur lors de la fermeture du flux d'entrée du thread serveur du client "
+                    + CLIENT_SOCKET.getInetAddress().getHostAddress() + ":" + CLIENT_SOCKET.getPort());
+            System.out.println("    Attention: fuite mémoire potentielle.");
         }
     }
 
@@ -76,67 +93,131 @@ public class ServerThread extends Thread
         this.out = out;
     }
 
-    public void closeOut()
-    {
+    public void closeOut() {
+        System.out.println("[*] Fermeture du flux de sortie du thread serveur du client "
+                + CLIENT_SOCKET.getInetAddress().getHostAddress() + ":" + CLIENT_SOCKET.getPort() + "...");
         try {
             if (out != null) out.close();
+            System.out.println("[o] Flux de sortie " + CLIENT_SOCKET.getInetAddress().getHostAddress() + ":"
+                    + CLIENT_SOCKET.getPort() + " fermé avec succès.");
         } catch (IOException e) {
-            System.out.println("Erreur lors de la fermeture du flux de sortie: " + e.getMessage());
-            System.out.println("Attention: fuite mémoire potentielle.");
+            System.out.println("[!] Erreur lors de la fermeture du flux de sortie du thread serveur du client "
+                    + CLIENT_SOCKET.getInetAddress().getHostAddress() + ":" + CLIENT_SOCKET.getPort());
+            System.out.println("    Attention: fuite mémoire potentielle.");
         }
     }
 
-    public void closeClient()
+    public void closeServerThread()
     {
+        System.out.println("[*] Fermeture du thread serveur du client "
+                + CLIENT_SOCKET.getInetAddress().getHostAddress() + ":" + CLIENT_SOCKET.getPort() + "...");
         closeIn();
         closeOut();
         closeClientSocket();
+        SERVER.removeServerThreadByUsername(this);
+        SERVER.removeServerThread(this);
+        System.out.println("[o] Thread serveur du client " + CLIENT_SOCKET.getInetAddress().getHostAddress() + ":"
+                + CLIENT_SOCKET.getPort() + " fermé avec succès.");
     }
 
     public void sendMessage(String message)
     {
-        System.out.println("Envoi du message: " + message);
         try {
             out.writeUTF(message);
             out.flush();
         } catch (IOException e) {
-            System.out.println("Erreur lors de l'envoi du message: " + e.getMessage());
-            closeClient();
-            SERVER.removeServerThread(this);
-        } finally {
-            if (message.equals("!exit")) closeClient();
+            System.out.println("[!] Erreur lors de l'envoi du message: <"
+                    + message.substring(0, Math.min(10, message.length())) + (message.length() > 10 ? "..." : "")
+                    + "> au client " + CLIENT_SOCKET.getInetAddress().getHostAddress() + ":" + CLIENT_SOCKET.getPort());
+            closeServerThread();
         }
     }
 
-    public void run()
-    {   
+    public String receiveMessage() throws ChatAppException
+    {
         try {
-            String message = "";
+            return in.readUTF();
+        } catch (IOException e) {
+            throw new ChatAppException("[!] Erreur lors de la réception du message du client "
+                    + CLIENT_SOCKET.getInetAddress().getHostAddress() + ":" + CLIENT_SOCKET.getPort());
+        }
+    }
 
-            String userName = in.readUTF();
-            
-            while (SERVER.handleNewUser(userName) != 0) {
-                sendMessage("ERR");
-                userName = in.readUTF();
+    public void sendStatus(boolean status) throws ChatAppException
+    {
+        System.out.println("[o] Envoi du statut: " + status + " au client "
+                + CLIENT_SOCKET.getInetAddress().getHostAddress() + ":" + CLIENT_SOCKET.getPort());
+        try {
+            out.writeBoolean(status);
+            out.flush();
+        } catch (IOException e) {
+            throw new ChatAppException("[!] Erreur lors de l'envoi du statut " + status + " au client "
+                    + CLIENT_SOCKET.getInetAddress().getHostAddress() + ":" + CLIENT_SOCKET.getPort());
+        }
+    }
+
+    public boolean receiveStatus() throws ChatAppException
+    {
+        try {
+            return in.readBoolean();
+        } catch (IOException e) {
+            throw new ChatAppException("[!] Erreur lors de la réception du statut du client "
+                    + CLIENT_SOCKET.getInetAddress().getHostAddress() + ":" + CLIENT_SOCKET.getPort());
+        }
+    }
+
+    public String askUsername() throws ChatAppException
+    {
+        String username = "";
+        System.out.println("[*] Demande de nom d'utilisateur pour le client "
+                + CLIENT_SOCKET.getInetAddress().getHostAddress() + ":" + CLIENT_SOCKET.getPort());
+        sendMessage("\n[>] Veuillez entrer un nom d'utilisateur: ");
+
+        boolean isUsernameValid = false;
+        do {
+            username = receiveMessage();
+            System.out.println("[o] Nom d'utilisateur reçu de " + CLIENT_SOCKET.getInetAddress().getHostAddress()
+                    + ":" + CLIENT_SOCKET.getPort() + ": " + username);
+
+            if (SERVER.isUsernameTaken(username)) {
+                sendMessage("[!] Ce nom d'utilisateur est déjà pris.");
+                sendStatus(false);
+            } else if (username.isEmpty()) {
+                sendMessage("[!] Le nom d'utilisateur ne peut pas être vide.");
+                sendStatus(false);
+            } else {
+                isUsernameValid = true;
             }
-            sendMessage("OK");
-            SERVER.broadcastMessage(userName + " a rejoint la conversation.");
-            
+        } while (!isUsernameValid);
+
+        sendMessage("[o] Pas très original, mais bon.. Nom d'utilisateur accepté.");
+        sendStatus(true);
+
+        SERVER.addServerThreadByUsername(username, this);
+
+        return username;
+    }
+
+    @Override
+    public void run()
+    {
+        try {
+            String username = askUsername();
+
+            String message = "";
             do {
-                message = in.readUTF();
-                System.out.println("Message reçu: " + message);
-                SERVER.broadcastMessage(userName + " a dit: " + message);
+                message = receiveMessage();
+                System.out.println(
+                        "[o] Message reçu de " + username + ": <" + message.substring(0, Math.min(10, message.length()))
+                                + (message.length() > 10 ? "..." : "") + ">");
+                SERVER.broadcastMessage("[" + username + "] " + message, this);
             } while (!message.equals("!exit"));
 
-            if (SERVER.removeUser(userName) != 0) {
-                System.out.println("Erreur lors de la suppression de l'utilisateur: " + userName);
-            }
-            SERVER.broadcastMessage(userName + " a quitté la conversation.");
-        } catch (IOException e) {
-            System.out.println("Erreur dans le serveur: " + e.getMessage());
+            System.out.println("[*] Déconnexion de " + username);
+        } catch (ChatAppException e) {
+            System.out.println(e.getMessage());
         } finally {
-            closeClient();
-            SERVER.removeServerThread(this);
+            closeServerThread();
         }
     }
 }

@@ -4,6 +4,8 @@ import java.io.*;
 import java.net.*;
 import java.util.Scanner;
 
+import fr.utc.sr03.chatapp.ChatAppException;
+
 public class Client 
 {
     private final String HOST;
@@ -11,27 +13,34 @@ public class Client
     private Socket clientSocket;
     private MessageReceiver messageReceiver;
     private MessageSender messageSender;
-    private String userName;
+    private String username;
 
     Scanner scanner = new Scanner(System.in);
+    
+    // Flag to indicate if the client is closed
+    // This is used to stop the messageReceiver and messageSender threads
+    private volatile boolean isClosed = false;
 
-    public Client(String host, int port)
+    public Client(String host, int port) throws ChatAppException
     {
         HOST = host;
         PORT = port;
 
+        isClosed = false;
+
         try {
             clientSocket = new Socket(HOST, PORT);
+            System.out.println("[o] Connexion établie avec succès.");
         } catch (UnknownHostException e) {
-            System.out.println("Hôte inconnu: " + HOST);
+            throw new ChatAppException("[!] Connexion impossible: hôte " + HOST + " inconnu.");
         } catch (ConnectException e) {
-            System.out.println("Connexion refusée: le serveur " + HOST + " sur le port " + PORT + " n'est pas accessible.");
+            throw new ChatAppException(
+                    "[!] Connexion impossible: le serveur " + HOST + " sur le port " + PORT + " est injoignable.");
         } catch (SecurityException e) {
-            System.out.println("Accès refusé: le port " + PORT + " est protégé par un pare-feu.");
+            throw new ChatAppException("[!] Connexion impossible: le port " + PORT + " est protégé par un pare-feu.");
         } catch (IOException e) {
-            System.out.println("Erreur lors de la connexion au serveur: " + e.getMessage());
+            throw new ChatAppException("[!] Erreur lors de la connexion au serveur.");
         }
-
 
         messageReceiver = new MessageReceiver(this);
         messageSender = new MessageSender(this);
@@ -62,54 +71,95 @@ public class Client
         try {
             if (clientSocket != null) clientSocket.close();
         } catch (IOException e) {
-            System.out.println("Erreur lors de la fermeture du client: " + e.getMessage());
-            System.out.println("Attention: fuite mémoire potentielle.");
+            System.out.println("[!] Erreur lors de la fermeture du socket client");
+            System.out.println("    Attention: fuite mémoire potentielle.");
         }
     }
 
-    public void closeClient()
+    public String getUsername()
     {
+        return username;
+    }
+
+    public void setUsername(String username)
+    {
+        this.username = username;
+    }
+
+    public void replyUsername() throws ChatAppException
+    {
+        String question = messageReceiver.receiveMessage();
+        String message = "";
+        boolean validUsername = false;
+
+        do {
+            System.out.print(question);
+            username = scanner.nextLine().trim();
+
+            messageSender.sendMessage(username);
+            System.out.println("[*] En attente de validation du nom d'utilisateur...");
+
+            message = messageReceiver.receiveMessage();
+            System.out.print(message);
+            validUsername = messageReceiver.receiveStatus();
+        } while (!validUsername);
+        // Keep asking for a username until it's accepted
+
+        System.out.println("\n[o] Nom d'utilisateur validé: " + username);
+        System.out.println();
+    }
+
+    public synchronized boolean isClosed()
+    {
+        return isClosed;
+    }
+
+    public synchronized void setClosed(boolean closed)
+    {
+        isClosed = closed;
+    }
+
+    public void runClient() throws ChatAppException
+    {
+        System.out.println("[o] Connecté au serveur " + HOST + " sur le port " + PORT + ".");
+        replyUsername();
+        messageReceiver.start();
+        messageSender.start();
+    }
+
+    public synchronized void closeClient()
+    {
+        isClosed = true;
+
+        System.out.println("[*] Déconnexion du serveur...");
         messageReceiver.closeMessageReceiver();
         messageSender.closeMessageSender();
         closeClientSocket();
+        System.out.println("[o] Déconnecté du serveur.");
     }
 
-    public String getUserName()
+    private static void printTitle()
     {
-        return userName;
-    }
+        String title = "▒█▀▀▀█ ▒█▀▀█ █▀▀█ █▀▀█ - Application Client-Serveur\n"
+                     + "░▀▀▀▄▄ ▒█▄▄▀ █▄▀█ ░░▀▄ - de Chat Multithreaded\n"
+                     + "▒█▄▄▄█ ▒█░▒█ █▄▄█ █▄▄█ - avec des Sockets en Java";
 
-    public int attemptSetUserName(String userName)
-    {
-        messageSender.sendMessage(userName);
-        // First couple of messages is for the username and the confirmation
-        String confirmation = "";
-        try {
-            confirmation = messageReceiver.receiveMessage();
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
-        if (confirmation.equals("OK")) {
-            this.userName = userName;
-            System.out.println("Pseudonyme accepté: " + userName);
-            return 0; // Success
-        } else {
-            System.out.println("Pseudonyme refusé car déjà utilisé: " + userName);
-            return 1; // Failure
-        }
-    }
+        String authors = "MOUDOUGANNANE Adhavane, NGUYEN Nam Khanh";
+        String date = "2024-03-25";
 
-    public void runClient()
-    {
-        System.out.println("Connecté au serveur " + HOST + " sur le port " + PORT);
+        String course = "SR03 - Architecture des applications internet";
+        String university = "Université de Technologie de Compiègne (UTC)";
 
-        do {
-            System.out.print("Entrez votre pseudo: ");
-            userName = scanner.nextLine();
-        } while (attemptSetUserName(userName) != 0); // Keep asking for a username until it's accepted
+        String client = "█▀▀ █░░ █ █▀▀ █▄░█ ▀█▀ - Client\n"
+                      + "█▄▄ █▄▄ █ █▄▄ █░▀█ ░█░ - de Chat";
 
-        messageReceiver.start();
-        messageSender.start();
+        System.out.println("\n" + title);
+        System.out.println("\n" + authors);
+        System.out.println(date);
+        System.out.println("\n" + course);
+        System.out.println(university);
+        System.out.println("\n\n" + client);
+        System.out.println();
     }
 
     public static void main(String[] args)
@@ -135,6 +185,22 @@ public class Client
             System.exit(1);
         }
 
-        new Client(host, port).runClient();
+        printTitle();
+
+        try {
+            Client client = new Client(host, port);
+            if (client.getClientSocket() != null)
+            {
+                client.runClient();
+                // Wait for the messageReceiver and messageSender threads to finish
+                while (client.messageReceiver.isAlive() || client.messageSender.isAlive()) {}
+            }
+        } catch (ChatAppException e) {
+            System.out.println(e.getMessage());
+        }
+
+        System.out.println("\n\nMerci d'avoir utilisé notre application !");
+        System.out.println("À bientôt !");
+        System.exit(0);
     }
 }

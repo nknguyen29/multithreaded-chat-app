@@ -4,26 +4,31 @@ import java.net.*;
 import java.io.*;
 import java.util.*;
 
+import fr.utc.sr03.chatapp.ChatAppException;
+
 public class Server
 {
     private final int PORT;
     private ServerSocket serverSocket;
     private HashSet<ServerThread> serverThreads = new HashSet<ServerThread>();
-    // list of connected clients' usernames
-    private HashSet<String> connectedUsernames = new HashSet<String>();
+    private HashMap<String, ServerThread> serverThreadsByUsername = new HashMap<String, ServerThread>();
 
-    public Server(int port)
+    public Server(int port) throws ChatAppException
     {
+        System.out.println("[*] Initialisation du serveur...");
+
         PORT = port;
 
         try {
             serverSocket = new ServerSocket(PORT);
+            System.out.println("[o] Serveur initialisé avec succès sur le port " + PORT);
         } catch (BindException e) {
-            System.out.println("Adresse déjà utilisée: le port " + PORT + " est déjà utilisé par un autre processus.");
+            throw new ChatAppException(
+                    "[!] Accès refusé: le port " + PORT + " est déjà utilisé par un autre processus.");
         } catch (SecurityException e) {
-            System.out.println("Accès refusé: le port " + PORT + " est protégé par un pare-feu.");
+            throw new ChatAppException("[!] Accès refusé: le port " + PORT + " est protégé par un pare-feu.");
         } catch (IOException e) {
-            System.out.println("Erreur lors de la création du serveur: " + e.getMessage());
+            throw new ChatAppException("[!] Erreur lors de la création du serveur.");
         }
     }
 
@@ -44,11 +49,12 @@ public class Server
 
     public void closeServerSocket()
     {
-        System.out.println("Arrêt du serveur.");
+        System.out.println("[*] Fermeture du socket serveur...");
         try {
             serverSocket.close();
+            System.out.println("[o] Socket serveur fermé avec succès.");
         } catch (IOException e) {
-            System.out.println("Erreur lors de la fermeture du serveur: " + e.getMessage());
+            System.out.println("[!] Erreur lors de la fermeture du socket serveur.");
         }
     }
 
@@ -60,25 +66,84 @@ public class Server
     public void addServerThread(ServerThread serverThread)
     {
         serverThreads.add(serverThread);
+        System.out.println("[o] Nouveau thread serveur ajouté pour le client "
+                + serverThread.getClientSocket().getInetAddress().getHostAddress() + ":"
+                + serverThread.getClientSocket().getPort());
     }
 
     public void removeServerThread(ServerThread serverThread)
     {
         serverThreads.remove(serverThread);
+        System.out.println("[o] Thread serveur retiré pour le client "
+                + serverThread.getClientSocket().getInetAddress().getHostAddress() + ":"
+                + serverThread.getClientSocket().getPort());
     }
 
     public void closeServerThreads()
     {
+        if (serverThreads.isEmpty()) return;
+
+        System.out.println("[*] Fermeture des connexions clients...");
         for (ServerThread serverThread : serverThreads) {
-            serverThread.closeClient();
+            serverThread.closeServerThread();
             removeServerThread(serverThread);
+        }
+        System.out.println("[o] Connexions clients fermées avec succès.");
+    }
+
+    public HashMap<String, ServerThread> getServerThreadsByUsername()
+    {
+        return serverThreadsByUsername;
+    }
+
+    public void addServerThreadByUsername(String username, ServerThread serverThread)
+    {
+        serverThreadsByUsername.put(username, serverThread);
+        System.out.println("[o] Association du thread serveur avec le nom d'utilisateur: "
+                + username);
+    }
+
+    public void removeServerThreadByUsername(String username)
+    {
+        // No need to check if the username is in the map
+        // because the remove method does nothing if the key is not present.
+        serverThreadsByUsername.remove(username);
+        System.out.println("[o] Dissociation du thread serveur avec le nom d'utilisateur: "
+                + username);
+    }
+
+    public String findUsernameByServerThread(ServerThread serverThread)
+    {
+        for (Map.Entry<String, ServerThread> entry : serverThreadsByUsername.entrySet()) {
+            if (entry.getValue().equals(serverThread)) {
+                return entry.getKey();
+            }
+        }
+        return null;
+    }
+
+    public void removeServerThreadByUsername(ServerThread serverThread)
+    {
+        String username = findUsernameByServerThread(serverThread);
+        if (username != null) {
+            removeServerThreadByUsername(username);
         }
     }
 
-    public void closeServer()
+    public Set<String> getConnectedUsernames()
     {
-        closeServerThreads();
-        closeServerSocket();
+        return serverThreadsByUsername.keySet();
+    }
+
+    public boolean isUsernameTaken(String username)
+    {
+        for (String connectedUsername : getConnectedUsernames()) {
+            if (connectedUsername.equalsIgnoreCase(username)) {
+                return true;
+            }
+        }
+        return false;
+        // return serverThreadsByUsername.containsKey(username);
     }
 
     public void broadcastMessage(String message)
@@ -88,57 +153,69 @@ public class Server
         }
     }
 
-    // handle new user connection
-    public int handleNewUser(String username)
+    public void broadcastMessage(String message, ServerThread sender)
     {
-        if (connectedUsernames.contains(username))
-        {
-            return 1; // username already in use
-        }
-        else if (username.equals("!exit"))
-        {
-            return 2; // username is a reserved keyword
-        }
-        else {
-            connectedUsernames.add(username);
-            return 0; // username is available
+        for (ServerThread serverThread : serverThreads) {
+            if (!serverThread.equals(sender)) {
+                serverThread.sendMessage(message);
+            }
         }
     }
 
-    public int removeUser(String username)
-    {
-        if (connectedUsernames.contains(username))
-        {
-            connectedUsernames.remove(username);
-            return 0; // success
-        }
-        else 
-        {
-            return 1; // failure
-        }
-    }
-    
-
-    public void runServer()
+    public void runServer() throws ChatAppException
     {
         try {
-            System.out.print("Serveur en écoute sur le port " + PORT);
-            System.out.println(" à l'adresse " + serverSocket.getInetAddress().getHostAddress());
-            System.out.println("[CTRL+C pour arrêter le serveur]");
+            System.out.println("[o] Serveur en écoute sur le port " + PORT
+                    + " à l'adresse " + InetAddress.getLocalHost().getHostAddress());
+            System.out.println("[>] Appuyez sur Ctrl + C pour arrêter le serveur.");
+            System.out.println("[*] En attente de connexions...");
 
             while (true) {
                 Socket socket = serverSocket.accept();
-                System.out.println("Nouvelle connexion: " + socket.getInetAddress().getHostAddress());
+                System.out.println("[o] Connexion établie avec " + socket.getInetAddress().getHostAddress() + ":"
+                        + socket.getPort());
 
                 ServerThread serverThread = new ServerThread(this, socket);
                 addServerThread(serverThread);
                 serverThread.start();
             }
+        } catch (UnknownHostException e) {
+            throw new ChatAppException("[!] Erreur lors de la récupération de l'adresse IP de la machine hôte.");
         } catch (IOException e) {
-            System.out.println("Erreur lors de l'écoute du serveur: " + e.getMessage());
-        } finally {
-            closeServer();
+            throw new ChatAppException("[!] Erreur lors de l'écoute sur le port " + PORT);
         }
+    }
+
+    public void closeServer()
+    {
+        System.out.println("[*] Arrêt du serveur...");
+        closeServerThreads();
+        closeServerSocket();
+        System.out.println("[o] Serveur arrêté avec succès.");
+    }
+
+    private static void printTitle()
+    {
+        String title = "▒█▀▀▀█ ▒█▀▀█ █▀▀█ █▀▀█ - Application Client-Serveur\n"
+                     + "░▀▀▀▄▄ ▒█▄▄▀ █▄▀█ ░░▀▄ - de Chat Multithreaded\n"
+                     + "▒█▄▄▄█ ▒█░▒█ █▄▄█ █▄▄█ - avec des Sockets en Java";
+
+        String authors = "MOUDOUGANNANE Adhavane, NGUYEN Nam Khanh";
+        String date = "2024-03-25";
+
+        String course = "SR03 - Architecture des applications internet";
+        String university = "Université de Technologie de Compiègne (UTC)";
+
+        String server = "█▀ █▀▀ █▀█ █░█ █▀▀ █░█ █▀█ - Serveur\n"
+                      + "▄█ ██▄ █▀▄ ▀▄▀ ██▄ █▄█ █▀▄ - de Chat";
+
+        System.out.println("\n" + title);
+        System.out.println("\n" + authors);
+        System.out.println(date);
+        System.out.println("\n" + course);
+        System.out.println(university);
+        System.out.println("\n\n" + server);
+        System.out.println();
     }
 
     public static void main(String[] args)
@@ -165,6 +242,18 @@ public class Server
             System.exit(1);
         }
 
-        new Server(port).runServer();
+        printTitle();
+
+        try {
+            Server server = new Server(port);
+            server.runServer();
+            server.closeServer();
+        } catch (ChatAppException e) {
+            System.out.println(e.getMessage());
+        }
+
+        System.out.println("\n\nMerci d'avoir utilisé notre application !");
+        System.out.println("À bientôt !");
+        System.exit(0);
     }
 }
