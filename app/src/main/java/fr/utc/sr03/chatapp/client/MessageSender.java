@@ -4,20 +4,23 @@ import java.io.*;
 import java.net.*;
 import java.util.*;
 
+import fr.utc.sr03.chatapp.ChatAppException;
+
 public class MessageSender extends Thread
 {
     private final Client CLIENT;
     private DataOutputStream out;
     private Scanner scanner;
 
-    public MessageSender(Client client)
+    public MessageSender(Client client) throws ChatAppException
     {
         CLIENT = client;
         Socket socket = client.getClientSocket();
         try {
             out = new DataOutputStream(socket.getOutputStream());
         } catch (IOException e) {
-            System.out.println("Erreur lors de la création des flux d'entrée/sortie: " + e.getMessage());
+            throw new ChatAppException("[!] Erreur lors de la création du flux de sortie pour le client "
+                    + socket.getInetAddress().getHostAddress() + ":" + socket.getPort());
         }
         scanner = new Scanner(System.in);
     }
@@ -39,11 +42,13 @@ public class MessageSender extends Thread
 
     public void closeOut()
     {
+        System.out.println("[*] Fermeture du flux de sortie...");
         try {
             if (out != null) out.close();
+            System.out.println("[o] Flux de sortie fermé avec succès.");
         } catch (IOException e) {
-            System.out.println("Erreur lors de la fermeture du flux de sortie: " + e.getMessage());
-            System.out.println("Attention: fuite mémoire potentielle.");
+            System.out.println("[!] Erreur lors de la fermeture du flux de sortie.");
+            System.out.println("    Attention: fuite mémoire potentielle.");
         }
     }
 
@@ -59,22 +64,60 @@ public class MessageSender extends Thread
 
     public void closeMessageSender()
     {
+        System.out.println("[*] Fermeture du thread émetteur de messages...");
         closeOut();
-        scanner.close();
+        System.out.println("[o] Thread émetteur de messages fermé avec succès.");
     }
 
-    public void run()
+    public void sendMessage(String message) throws ChatAppException
     {
         try {
-            String message = "";
-            do {
-                message = scanner.nextLine();
-                out.writeUTF(message);
-            } while (!message.equals("!exit"));
+            out.writeUTF(message);
+            out.flush();
         } catch (IOException e) {
-            System.out.println("Erreur lors de l'envoi du message: " + e.getMessage());
-        } finally {
-            CLIENT.closeClient();
+            throw new ChatAppException("[!] Erreur lors de l'envoi du message: <"
+                    + message.substring(0, Math.min(10, message.length()))
+                    + (message.length() > 10 ? "..." : "")
+                    + "> au serveur " + CLIENT.getHost() + ":" + CLIENT.getPort());
+        }
+    }
+
+    public void sendStatus(boolean status) throws ChatAppException
+    {
+        try {
+            out.writeBoolean(status);
+            out.flush();
+        } catch (IOException e) {
+            throw new ChatAppException("[!] Erreur lors de l'envoi du statut: " + status + " au serveur "
+                    + CLIENT.getHost() + ":" + CLIENT.getPort());
+        }
+    }
+
+    @Override
+    public void run()
+    {
+        String message = "";
+        try {
+            do {
+                System.out.print("[ " + CLIENT.getUsername() + " ] ");
+
+                message = scanner.nextLine();
+                if (CLIENT.isClosed()) {
+                    System.out.print("\033[F"); // Move cursor up one line
+                    break;
+                }
+                sendMessage(message);
+            } while (!message.equals("!exit"));
+        } catch (NoSuchElementException e) {
+            if (!CLIENT.isClosed()) {
+                System.out.println("\033[F\r[!] Erreur lors de la lecture de l'entrée utilisateur.");
+                CLIENT.closeClient();
+            }
+        } catch (ChatAppException e) {
+            if (!CLIENT.isClosed()) {
+                System.out.println(e.getMessage());
+                CLIENT.closeClient();
+            }
         }
     }
 }
