@@ -91,6 +91,11 @@ public class Server
         System.out.println("[o] Connexions clients fermées avec succès.");
     }
 
+    public HashMap<String, ServerThread> getServerThreadsByUsername()
+    {
+        return serverThreadsByUsername;
+    }
+
     public void addServerThreadByUsername(String username, ServerThread serverThread)
     {
         serverThreadsByUsername.put(username, serverThread);
@@ -139,6 +144,13 @@ public class Server
         }
         return false;
         // return serverThreadsByUsername.containsKey(username);
+    }
+
+    public void broadcastMessage(String message)
+    {
+        for (ServerThread serverThread : serverThreads) {
+            serverThread.sendMessage(message);
+        }
     }
 
     public void broadcastMessage(String message, ServerThread sender)

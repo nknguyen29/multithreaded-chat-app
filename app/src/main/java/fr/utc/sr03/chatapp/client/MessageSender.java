@@ -110,7 +110,7 @@ public class MessageSender extends Thread
             } while (!message.equals("!exit"));
         } catch (NoSuchElementException e) {
             if (!CLIENT.isClosed()) {
-                System.out.println("[!] Erreur lors de la lecture de l'entrée utilisateur.");
+                System.out.println("\033[F\r[!] Erreur lors de la lecture de l'entrée utilisateur.");
                 CLIENT.closeClient();
             }
         } catch (ChatAppException e) {
