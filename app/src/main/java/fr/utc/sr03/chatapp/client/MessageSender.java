@@ -23,6 +23,8 @@ public class MessageSender extends Thread
                     + socket.getInetAddress().getHostAddress() + ":" + socket.getPort());
         }
         scanner = new Scanner(System.in);
+
+        setDaemon(true);
     }
 
     public Client getClient()
@@ -114,10 +116,8 @@ public class MessageSender extends Thread
                 CLIENT.closeClient();
             }
         } catch (ChatAppException e) {
-            if (!CLIENT.isClosed()) {
-                System.out.println(e.getMessage());
-                CLIENT.closeClient();
-            }
+            System.out.println(e.getMessage());
+            CLIENT.closeClient();
         }
     }
 }
