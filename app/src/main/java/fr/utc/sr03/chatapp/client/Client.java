@@ -16,7 +16,7 @@ public class Client
     private String username;
 
     Scanner scanner = new Scanner(System.in);
-    
+
     // Flag to indicate if the client is closed
     // This is used to stop the messageReceiver and messageSender threads
     private volatile boolean isClosed = false;
@@ -193,8 +193,12 @@ public class Client
             {
                 client.runClient();
                 // Wait for the messageReceiver and messageSender threads to finish
-                while (client.messageReceiver.isAlive() || client.messageSender.isAlive()) {}
+                while (!client.isClosed()
+                        && client.messageReceiver.isAlive()
+                        && client.messageSender.isAlive()) {
+                }
             }
+            if (!client.isClosed()) client.closeClient();
         } catch (ChatAppException e) {
             System.out.println(e.getMessage());
         }
