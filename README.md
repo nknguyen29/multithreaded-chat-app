@@ -14,6 +14,8 @@ Auteurs .... : Nam Khanh NGUYEN, Adhavane MOUDOUGANNANE
 
 ## Introduction
 
+**Attention** : pour lancer le projet, il faut fournir les arguments nécessaires pour le serveur et les clients. Pour lancer le serveur, il faut fournir le port sur lequel le serveur doit écouter (par exemple 8080). Pour lancer un client, il faut fournir le nom d'hôte et le port du serveur auquel le client doit se connecter (par exemple localhost 8080). Plus de détails dans la section [Scénarios d'installation et d'utilisation](#scénarios-dinstallation-et-dutilisation).
+
 ### Contexte du projet
 
 Dans le cadre de l'UV *SR03 - Architecture des applications internet*, nous avons été amenés à réaliser une **application client-serveur de chat *multi-threadée* avec des sockets en Java**. Cette application permettra à plusieurs utilisateurs de communiquer entre eux en temps réel. Chaque utilisateur dispose d'un pseudo unique et peut envoyer des messages à tous les autres utilisateurs connectés au serveur, grâce à une **architecture client-serveur**.
@@ -360,9 +362,13 @@ Pour l'instant, les exceptions qui se produisent lors de déroulement de l'appli
 
 Le projet se trouve sur GitLab à l'adresse suivante : [https://gitlab.utc.fr/amoudoug/sr03-multi*thread*ed-chat-app](https://gitlab.utc.fr/amoudoug/sr03-multi*thread*ed-chat-app).
 
-Il faut cloner le projet sur la machine locale, puis ouvrir le projet dans un IDE (ex: VS Code, IntelliJ IDEA, Eclipse etc). Le projet a été testé sous VS Code, et il y a un launch.json pour lancer le serveur et les clients avec des arguments par défaut (port 8080, localhost).
+Il faut cloner le projet sur la machine locale, puis ouvrir le projet dans un IDE (ex: VS Code, IntelliJ IDEA, Eclipse etc). Le projet a été testé sous VS Code, et il y a un launch.json pour lancer le serveur et les clients avec des arguments par défaut (port 8080 pour le serveur, et localhost avec port 8080 pour le client). Si vous utilisez un autre IDE, il faudra adapter le launch configuration pour pouvoir fournir les arguments nécessaires.
 
-Le serveur prends en argument le port sur lequel il doit écouter. Les clients prennent en argument le nom d'hôte et le port du serveur auquel ils doivent se connecter.
+Le serveur prends en argument le numéro de port sur lequel il doit écouter. Les clients prennent en argument le nom d'hôte et le numéro de port du serveur auquel ils doivent se connecter. Par exemple, dans IntellJ IDEA, il faut ajouter les arguments dans les configurations de lancement du serveur et des clients, comme ci-dessous (Assurez-vous d'être sur -cp app) :
+
+![alt text](image-config-idea-server.png)
+
+![alt text](image-config-idea-client.png)
 
 Pour l'instant, un launch.json pour VS Code est disponible pour lancer le serveur et les clients. Le port par défaut utilisé est 8080, localhost. Ouvrez le répertoire dans VS Code, allez dans l'onglet "Run and Debug" et lancez le serveur.
 
@@ -414,7 +420,7 @@ Il est possible de lancer plusieurs clients en même temps. Il suffit de changer
 
 - Le client envoie un message.
 - Le client reçoit des messages des autres utilisateurs.
-- Les messages sont diffusés à tous les utilisateurs connectés, sauf à l'utilisateur qui a envoyé le message.
+- Les messages sont diffusés à tous les utilisateurs connectés, sauf à l'utilisateur qui a envoyé le message. // TODO
 
 #### Cas d'utilisation 5 : Déconnexion d'un client
 
