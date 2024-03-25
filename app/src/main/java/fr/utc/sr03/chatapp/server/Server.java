@@ -313,8 +313,9 @@ public class Server {
      * @throws ChatAppException si une erreur survient lors de l'envoi du message
      */
     public void broadcastMessage(String message) throws ChatAppException {
-        for (ServerThread serverThread : serverThreads) {
-            serverThread.sendMessage(message);
+        // Send only to the clients with a username.
+        for (String username : serverThreadsByUsername.keySet()) {
+            serverThreadsByUsername.get(username).sendMessage(message);
         }
     }
 
@@ -327,9 +328,10 @@ public class Server {
      * @throws ChatAppException si une erreur survient lors de l'envoi du message
      */
     public void broadcastMessage(String message, ServerThread sender) throws ChatAppException {
-        for (ServerThread serverThread : serverThreads) {
-            if (!serverThread.equals(sender)) {
-                serverThread.sendMessage(message);
+        // Send the message to all clients except the sender.
+        for (String username : serverThreadsByUsername.keySet()) {
+            if (!serverThreadsByUsername.get(username).equals(sender)) {
+                serverThreadsByUsername.get(username).sendMessage(message);
             }
         }
     }
