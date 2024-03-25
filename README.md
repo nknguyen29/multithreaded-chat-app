@@ -460,7 +460,9 @@ Déconnexion d'un client sans message de déconnexion.
 
 ## Conclusion
 
-Pour l'instant, l'application fonctionne correctement. Les clients peuvent se connecter au serveur, envoyer et recevoir des messages. Le serveur gère les connexions des clients, les pseudos, les messages et les déconnexions. Cependant, il reste encore des améliorations à apporter, notamment en terme de gestion des erreurs et exceptions, de l'interface de ligne de commande etc.
+Pour l'instant, l'application fonctionne correctement. Les clients peuvent se connecter au serveur, envoyer et recevoir des messages. Le serveur gère les connexions des clients, les pseudos, les messages et les déconnexions. Les erreurs et exceptions sont gérées et affichées au terminal en français. Le serveur et le client peuvent être arrêté proprement avec des messages ou avec `Ctrl+C`, et les déconnexions soudaines sont également gérées.
+
+En termes d'améliorations futures, il existe des fonctionalités supplémentaires à envisager (hors du cadre de projet), notamment en terme de gestion d'utilisateurs ("bannir" un client depuis le terminal du serveur par exemple), ou encore une fonctionalité pour envoyer des messages privés à un utilisateur spécifique.
 
 ## Auteurs
 
