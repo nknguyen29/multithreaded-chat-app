@@ -3,7 +3,7 @@
 ```text
 Devoir 1 .... :
 .... Application Client-Serveur
-.... de Chat *Multithreadée*
+.... de Chat Multithreadée
 .... avec des Sockets en Java
 
 Date ............ : 2024-03-25
