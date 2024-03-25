@@ -14,7 +14,7 @@ Auteurs .... : Nam Khanh NGUYEN, Adhavane MOUDOUGANNANE
 
 ## Introduction
 
-**Attention :** Pour lancer le projet, il faut fournir les arguments nécessaires pour le serveur et les clients. Pour lancer le serveur, il faut fournir le port sur lequel le serveur doit écouter (par exemple 8080). Pour lancer un client, il faut fournir le nom d'hôte et le port du serveur auquel le client doit se connecter (par exemple localhost 8080). Plus de détails dans la section [Scénarios d'installation et d'utilisation](#scénarios-dinstallation-et-dutilisation).
+**Attention :** Pour lancer le projet, il faut fournir les arguments nécessaires pour le serveur et les clients. Pour lancer le serveur, il faut fournir le port sur lequel le serveur doit écouter (par exemple `8080`). Pour lancer un client, il faut fournir le nom d'hôte et le port du serveur auquel le client doit se connecter (par exemple `localhost` `8080`). Plus de détails dans la section [Scénarios d'installation et d'utilisation](#scénarios-dinstallation-et-dutilisation).
 
 ### Contexte du projet
 
@@ -56,7 +56,7 @@ L'application est basée sur une **architecture client-serveur**. Ci-dessous, no
 
 ### Fonctionnement général
 
-1. Le serveur est lancé sur une machine distante avec un port spécifique (ex: 8080).  
+1. Le serveur est lancé sur une machine distante avec un port spécifique (par exemple le port 8080).  
    Le serveur est un processus qui tourne en permanence et qui accepte les connexions des clients.
 2. Le client se connecte au serveur avec le nom d'hôte et le port du serveur.  
    À chaque connexion, le serveur lance un ***thread* pour gérer la communication avec le client**.  
@@ -369,7 +369,7 @@ git clone https://gitlab.utc.fr/amoudoug/sr03-multi*thread*ed-chat-app.git
 
 #### Visual Studio Code
 
-Le projet a été testé sous Visual Studio Code, et il y a un `launch.json` pour lancer le serveur et les clients avec des arguments par défaut (port 8080 pour le serveur, et localhost avec port 8080 pour le client).
+Le projet a été testé sous Visual Studio Code, et il y a un `launch.json` pour lancer le serveur et les clients avec des arguments par défaut (port 8080 pour le serveur, et `localhost` avec port 8080 pour le client).
 
 Le port par défaut utilisé est `8080`, `localhost`. Ouvrez le répertoire dans VS Code, allez dans l'onglet *Run and Debug* et lancez le serveur.
 
@@ -399,13 +399,13 @@ Dans IntellJ IDEA, il faut ajouter les arguments dans les configurations de lanc
 
 <u>Configuration du serveur dans IntelliJ IDEA</u>
 
-Pour le serveur, ajoutez le port sur lequel le serveur doit écouter (par exemple 8080) : `8080`.
+Pour le serveur, ajoutez le port sur lequel le serveur doit écouter : `8080`.
 
 <img src="imgs/image-config-idea-client.png" alt="Configuration du client dans IntelliJ IDEA" width="600"/>
 
 <u>Configuration du client dans IntelliJ IDEA</u>
 
-Pour le client, ajoutez le nom d'hôte et le port du serveur auquel le client doit se connecter (par exemple localhost 8080) : `localhost 8080`.
+Pour le client, ajoutez le nom d'hôte et le port du serveur auquel le client doit se connecter : `localhost 8080`.
 
 ### Cas d'utilisation
 
