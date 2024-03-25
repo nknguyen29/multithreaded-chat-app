@@ -367,51 +367,51 @@ Le serveur prends en argument le numéro de port sur lequel il doit écouter. Le
 
 Pour l'instant, un launch.json pour VS Code est disponible pour lancer le serveur et les clients. Le port par défaut utilisé est 8080, localhost. Ouvrez le répertoire dans VS Code, allez dans l'onglet "Run and Debug" et lancez le serveur.
 
-![alt text](/imgs/image.png)
+![alt text](./imgs/image.png)
 
 Puis, lancez un ou plusieurs clients. Il est également possible d'utiliser le bouton "Run" en haut à droite sur le fichier `Client.java` et `Server.java` pour lancer le serveur et les clients directement. Assurez vous d'être sur le bon fichier avant de cliquer sur "Run" (`Client.java` pour lancer un client et `Server.java` pour lancer le serveur).
 
-![alt text](/imgs/image-2.png)
+![alt text](./imgs/image-2.png)
 
 Il est possible de lancer plusieurs clients en même temps. Il suffit de changer les terminals dans VS Code pour voir les messages envoyés et reçus par chaque client. Le changement de terminal se fait en cliquant sur les onglets en bas à gauche de l'écran.
 
-![alt text](/imgs/image-3.png)
+![alt text](./imgs/image-3.png)
   
 ### Cas d'utilisation
 
 #### Cas d'utilisation 1 : Lancement du serveur
 
-![alt text](/imgs/image-4.png)
+![alt text](./imgs/image-4.png)
 
 - Le serveur est lancé avec le port 8080.
 - Le serveur affiche un message pour indiquer qu'il est en attente de connexions.
 
 #### Cas d'utilisation 2 : Connexion d'un client
 
-![alt text](/imgs/image-5.png)
+![alt text](./imgs/image-5.png)
 
 - Le client se connecte au serveur avec le nom d'hôte et le port.
 - Le client demande à l'utilisateur de choisir un pseudo.
 
 #### Cas d'utilisation 3 : Choix d'un pseudo
 
-![alt text](/imgs/image-6.png)
+![alt text](./imgs/image-6.png)
 
 - L'utilisateur choisit un pseudo.
 - Le serveur vérifie l'unicité du pseudo.
 - Si le pseudo est accepté, le client peut commencer à envoyer et recevoir des messages.
 
-![alt text](/imgs/image-7.png)
+![alt text](./imgs/image-7.png)
 
 - Si le pseudo est refusé, le client demande à l'utilisateur de choisir un autre pseudo.
 
-![alt text](/imgs/image-8.png)
+![alt text](./imgs/image-8.png)
 
-![alt text](/imgs/image-9.png)
+![alt text](./imgs/image-9.png)
 
 #### Cas d'utilisation 4 : Envoi et réception de messages
 
-![alt text](/imgs/image-10.png)
+![alt text](./imgs/image-10.png)
 
 - Le client envoie un message.
 - Le client reçoit des messages des autres utilisateurs.
@@ -421,11 +421,11 @@ Il est possible de lancer plusieurs clients en même temps. Il suffit de changer
 
 Déconnexion d'un client avec un message de déconnexion.
 
-![alt text](/imgs/image-11.png)
+![alt text](./imgs/image-11.png)
 
-![alt text](/imgs/image-12.png)
+![alt text](./imgs/image-12.png)
 
-![alt text](/imgs/image-13.png)
+![alt text](./imgs/image-13.png)
 
 - L'utilisateur se déconnecte du serveur avec un mot-clé.
 - Le serveur supprime l'utilisateur de la liste des utilisateurs connectés, libère son pseudo et informe les autres utilisateurs de sa déconnexion.
@@ -434,21 +434,21 @@ Déconnexion d'un client avec un message de déconnexion.
 
 Déconnexion d'un client sans message de déconnexion.
 
-![alt text](/imgs/image-14.png)
+![alt text](./imgs/image-14.png)
 
 - L'utilisateur se déconnecte du serveur sans envoyer de message de déconnexion.
 - Le serveur lève une exception et supprime l'utilisateur de la liste des utilisateurs connectés, libère son pseudo et informe les autres utilisateurs de sa déconnexion.
 
 #### Cas d'utilisation 6 : Arrêt du serveur
 
-![alt text](/imgs/image-15.png)
+![alt text](./imgs/image-15.png)
 
 - Le serveur est arrêté avec `Ctrl+C`.
 - Le serveur affiche un message pour indiquer qu'il est en train de s'arrêter.
 - Le serveur ferme les *thread*s et le socket du serveur.
 - Le serveur affiche un message pour indiquer qu'il s'est arrêté avec succès.
 
-![alt text](/imgs/image-16.png)
+![alt text](./imgs/image-16.png)
 
 - Le client affiche un message pour indiquer que la connexion avec le serveur a été perdue.
 - Le client se déconnecte donc du serveur.
