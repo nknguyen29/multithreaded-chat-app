@@ -112,7 +112,7 @@ public class MessageSender extends Thread
                     break;
                 }
                 sendMessage(message);
-            } while (!message.equals("!exit"));
+            } while (!message.equals("!exit") && !message.equals("exit"));
         } catch (NoSuchElementException e) {
             if (!CLIENT.isClosed()) {
                 System.out.println("\033[F\r[!] Erreur lors de la lecture de l'entrée utilisateur.");

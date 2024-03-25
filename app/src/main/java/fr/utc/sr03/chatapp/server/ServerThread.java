@@ -213,7 +213,7 @@ public class ServerThread extends Thread
                         "[o] Message reçu de " + username + ": <" + message.substring(0, Math.min(10, message.length()))
                                 + (message.length() > 10 ? "..." : "") + ">");
                 SERVER.broadcastMessage("[" + username + "] " + message, this);
-            } while (!message.equals("!exit"));
+            } while (!message.equals("!exit") && !message.equals("exit"));
 
             System.out.println("[*] Déconnexion de " + username);
         } catch (ChatAppException e) {
