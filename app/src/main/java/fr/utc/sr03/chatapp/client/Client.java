@@ -216,6 +216,8 @@ public class Client {
     public void runClient() throws ChatAppException {
         System.out.println("[o] Connecté au serveur " + HOST + " sur le port " + PORT + ".");
         replyUsername();
+        System.out.println("[o] Tapez 'exit' pour quitter le chat.");
+        System.out.println("    Tapez '!help' ou '!h' pour afficher les commandes disponibles.\n");
         messageReceiver.start();
         messageSender.start();
     }

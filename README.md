@@ -3,7 +3,7 @@
 ```text
 Devoir 1 .... :
 .... Application Client-Serveur
-.... de Chat *Multithreadée*
+.... de Chat Multithreadée
 .... avec des Sockets en Java
 
 Date ............ : 2024-03-25
@@ -359,12 +359,12 @@ Pour l'instant, les exceptions qui se produisent lors de déroulement de l'appli
 
 ### Installation et lancement du projet
 
-Le projet se trouve sur GitLab à l'adresse suivante : [https://gitlab.utc.fr/amoudoug/sr03-multithreaded-chat-app](https://gitlab.utc.fr/amoudoug/sr03-multi*thread*ed-chat-app).
+Le projet se trouve sur GitLab à l'adresse suivante : [https://gitlab.utc.fr/amoudoug/sr03-multithreaded-chat-app](https://gitlab.utc.fr/amoudoug/sr03-multithreaded-chat-app).
 
 Il faut cloner le projet sur la machine locale, puis ouvrir le projet dans un IDE (par exemple VS Code, IntelliJ IDEA, Eclipse, etc.).
 
 ```bash
-git clone https://gitlab.utc.fr/amoudoug/sr03-multi*thread*ed-chat-app.git
+git clone https://gitlab.utc.fr/amoudoug/sr03-multithreaded-chat-app.git
 ```
 
 #### Visual Studio Code
@@ -473,6 +473,10 @@ Pour le client, ajoutez le nom d'hôte et le port du serveur auquel le client do
 <img src="imgs/image-12.png" alt="Libération du pseudo" width="600"/>
 
 <u>Libération du pseudo</u>
+
+<img src="imgs/image-13.png" alt="L'interface d'un autre client'" width="600"/>
+
+<u>L'interface d'un autre client</u>
 
 - L'utilisateur se déconnecte du serveur avec un mot-clé (`exit` ou `!exit`).
 - Le serveur supprime l'utilisateur de la liste des utilisateurs connectés, libère son pseudo et informe les autres utilisateurs de sa déconnexion.
