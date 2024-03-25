@@ -14,7 +14,7 @@ Auteurs .... : Nam Khanh NGUYEN, Adhavane MOUDOUGANNANE
 
 ## Introduction
 
-**Attention** : pour lancer le projet, il faut fournir les arguments nécessaires pour le serveur et les clients. Pour lancer le serveur, il faut fournir le port sur lequel le serveur doit écouter (par exemple 8080). Pour lancer un client, il faut fournir le nom d'hôte et le port du serveur auquel le client doit se connecter (par exemple localhost 8080). Plus de détails dans la section [Scénarios d'installation et d'utilisation](#scénarios-dinstallation-et-dutilisation).
+**Attention :** Pour lancer le projet, il faut fournir les arguments nécessaires pour le serveur et les clients. Pour lancer le serveur, il faut fournir le port sur lequel le serveur doit écouter (par exemple 8080). Pour lancer un client, il faut fournir le nom d'hôte et le port du serveur auquel le client doit se connecter (par exemple localhost 8080). Plus de détails dans la section [Scénarios d'installation et d'utilisation](#scénarios-dinstallation-et-dutilisation).
 
 ### Contexte du projet
 
@@ -95,10 +95,10 @@ Côté client :
 Côté serveur :
 
 - `Server.java` : la classe principale du côté serveur :
-  - Le constructeur de la classe `Server` crée un ServerSocket pour accepter les connexions des clients. Ce ServerSocket sera utilisé par les *thread*s `Server*Thread*`.
+  - Le constructeur de la classe `Server` crée un ServerSocket pour accepter les connexions des clients. Ce ServerSocket sera utilisé par les *thread*s `ServerThread`.
   - Cette classe contient la méthode `runServer()`.
     - Cette méthode lance un *thread* pour chaque client qui se connecte au serveur.
-- `Server*Thread*.java` : un *thread* capable de :
+- `ServerThread.java` : un *thread* capable de :
   - vérifier l'unicité du pseudo avec une liste des pseudos qui sont en cours d'être utilisés (en appelant la méthode du serveur `SERVER.handleNewUser()`),
   - ajouter le client à la liste des clients connectés,
   - recevoir les messages d'un client avec un DataInputStream.
@@ -139,9 +139,9 @@ Le serveur accepte les connexions des clients (avec la méthode `accept()`) et l
                 Socket socket = serverSocket.accept();
                 System.out.println("Connexion établie");
 
-                Server*Thread* server*Thread* = new Server*Thread*(this, socket);
-                addServer*Thread*(server*Thread*);
-                server*Thread*.start();
+                ServerThread serverThread = new ServerThread(this, socket);
+                addServerThread(serverThread);
+                serverThread.start();
             }
       // ...
     }
@@ -168,7 +168,7 @@ Avant de commencer à envoyer et recevoir des messages, le client doit d'abord c
 
 
 
-Le serveur gère les pseudos, les messages et les déconnexions avec des *thread*s `Server*Thread*`:
+Le serveur gère les pseudos, les messages et les déconnexions avec des *thread*s `ServerThread`:
 
 ```java
     @Override
@@ -187,7 +187,7 @@ Le serveur gère les pseudos, les messages et les déconnexions avec des *thread
         } catch (ChatAppException e) {
             System.out.println(e.getMessage());
         } finally {
-            closeServer*Thread*();
+            closeServerThread();
         }
     }
 ```
@@ -236,7 +236,7 @@ Pour implémenter cette logique, le client va donc devoir exécuter une séquenc
 
 #### Côté serveur : gestion du pseudo
 
-Côté serveur, pour communiquer à la méthode `replyUsername()` du client, le serveur dispose de `askUsername()` dans `Server*Thread*`.
+Côté serveur, pour communiquer à la méthode `replyUsername()` du client, le serveur dispose de `askUsername()` dans `ServerThread`.
 
 ```java
     public String askUsername() throws ChatAppException
@@ -260,18 +260,18 @@ Côté serveur, pour communiquer à la méthode `replyUsername()` du client, le 
         } while (!isUsernameValid);
 
         sendStatus(true);
-        SERVER.addServer*Thread*ByUsername(username, this);
+        SERVER.addServerThreadByUsername(username, this);
         return username;
     }
 ```
 
 - La méthode `askUsername()` demande au client de choisir un pseudo.
   - Elle vérifie si le pseudo est déjà pris ou vide avec `isUsernameTaken()`.
-    - `isUsernameTaken()` se base sur une dictionnaire `server*Thread*sByUsername`, qui contient les pseudos des clients connectés avec les *thread*s correspondants.
+    - `isUsernameTaken()` se base sur une dictionnaire `serverThreadsByUsername`, qui contient les pseudos des clients connectés avec les *thread*s correspondants.
     - `isUsernameTaken()` fonctionne également même si le pseudo est en majuscule ou minuscule (par exemple 'DAvid' ou 'dAvId') en utilisant `equalsIgnoreCase()`.
   - Si le pseudo est valide, elle l'ajoute à la liste des pseudos utilisés et renvoie le status true.
-    - Pour cela, la classe `Server*Thread*` dispose de `sendStatus()` qui permet d'envoyer un status code au client, ainsi que `sendMessage()` qui permet d'envoyer des messages au client.
-  - La méthode `addServer*Thread*ByUsername()` ajoute le pseudo et le client à la dictionnaire des pseudos utilisés `server*Thread*sByUsername`.
+    - Pour cela, la classe `ServerThread` dispose de `sendStatus()` qui permet d'envoyer un status code au client, ainsi que `sendMessage()` qui permet d'envoyer des messages au client.
+  - La méthode `addServerThreadByUsername()` ajoute le pseudo et le client à la dictionnaire des pseudos utilisés `serverThreadsByUsername`.
 
 ### Question 2 : Gestion des déconnexions
 
@@ -311,13 +311,13 @@ En plus, du côté serveur, nous avons implémenté un shutdownHook qui fait app
         isClosed = true;
 
         System.out.println("[*] Arrêt du serveur...");
-        closeServer*Thread*s();
+        closeServerThreads();
         closeServerSocket();
         System.out.println("[o] Serveur arrêté avec succès.");
     }
 ```
 
-Un autre souci était de gérer les déconnexions si le client se déconnecte sans envoyer de message de déconnexion. Notre solution consiste de gérer les exceptions dans Server*Thread*. Si le serveur*Thread* reçoit une exception (notamment au niveau de la réception et émission de messages), il considère que le client s'est déconnecté et fait donc appel à `closeServer*Thread*()` pour fermer le *thread* du client.
+Un autre souci était de gérer les déconnexions si le client se déconnecte sans envoyer de message de déconnexion. Notre solution consiste de gérer les exceptions dans ServerThread. Si le serveurThread reçoit une exception (notamment au niveau de la réception et émission de messages), il considère que le client s'est déconnecté et fait donc appel à `closeServerThread()` pour fermer le *thread* du client.
 
 ```java
     @Override
@@ -336,7 +336,7 @@ Un autre souci était de gérer les déconnexions si le client se déconnecte sa
         } catch (ChatAppException e) {
             System.out.println(e.getMessage());
         } finally {
-            closeServer*Thread*();
+            closeServerThread();
         }
     }
 
@@ -346,7 +346,7 @@ Un autre souci était de gérer les déconnexions si le client se déconnecte sa
 
 Pour les exceptions, nous avons fait une classe `ChatAppException` qui hérite de `Exception`. Cette classe permet de gérer les exceptions personnalisées pour notre application de chat.
 
-Pour l'instant, les exceptions qui se produisent lors de déroulement de l'application sont gérées par les *thread*s `MessageSender` et `MessageReceiver` du côté client, et par les *thread*s `Server*Thread*` du côté serveur. Les exceptions sont attrapées, gérées et affichés au terminal en français pour l'utilisateur.
+Pour l'instant, les exceptions qui se produisent lors de déroulement de l'application sont gérées par les *thread*s `MessageSender` et `MessageReceiver` du côté client, et par les *thread*s `ServerThread` du côté serveur. Les exceptions sont attrapées, gérées et affichés au terminal en français pour l'utilisateur.
 
 ### Réflexions
 
