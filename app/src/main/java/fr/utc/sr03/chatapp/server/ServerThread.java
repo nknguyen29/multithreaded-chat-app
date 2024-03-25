@@ -2,6 +2,7 @@ package fr.utc.sr03.chatapp.server;
 
 import java.io.*;
 import java.net.*;
+import java.util.*;
 
 import fr.utc.sr03.chatapp.ChatAppException;
 
@@ -293,6 +294,44 @@ public class ServerThread extends Thread {
         return username;
     }
 
+    public void commandHelp() throws ChatAppException {
+        sendMessage("[>] Liste des commandes disponibles:");
+        sendMessage("    - !help (!h): Affiche la liste des commandes disponibles.");
+        sendMessage("    - !users: Affiche la liste des utilisateurs connectés.");
+        sendMessage("    - !server (!serverinfo, !info): Affiche les informations du serveur.");
+    }
+
+    public void commandUsers() throws ChatAppException {
+        sendMessage("[>] Liste des utilisateurs connectés:");
+        for (Map.Entry<String, ServerThread> entry : SERVER.getServerThreadsByUsername().entrySet()) {
+            sendMessage("    - " + entry.getKey() + " ("
+                    + entry.getValue().getClientSocket().getInetAddress().getHostAddress() + ":"
+                    + entry.getValue().getClientSocket().getPort() + ")");
+        }
+    }
+
+    public void commandServer() throws ChatAppException {
+        sendMessage("[>] Informations du serveur:"
+                + "    - Adresse IP: " + SERVER.getServerSocket().getInetAddress().getHostAddress() + "\n"
+                + "    - Port: " + SERVER.getServerSocket().getLocalPort() + "\n"
+                + "    - Nombre de clients connectés: " + SERVER.getServerThreads().size() + "\n");
+    }
+
+    public void runCommand(String command) throws ChatAppException {
+        System.out.println("[o] Commande reçue de " + CLIENT_SOCKET.getInetAddress().getHostAddress() + ":"
+                + CLIENT_SOCKET.getPort() + ": " + command);
+
+        if (command.equals("!help") || command.equals("!h")) {
+            commandHelp();
+        } else if (command.equals("!users")) {
+            commandUsers();
+        } else if (command.equals("!server") || command.equals("!serverinfo") || command.equals("!info")) {
+            commandServer();
+        } else {
+            sendMessage("[!] Commande inconnue.");
+        }
+    }
+
     /**
      * Exécute le thread serveur.
      */
@@ -305,11 +344,17 @@ public class ServerThread extends Thread {
             String message = "";
             do {
                 message = receiveMessage();
-                System.out.println(
-                        "[o] Message reçu de " + username + ": <" + message.substring(0, Math.min(10, message.length()))
-                                + (message.length() > 10 ? "..." : "") + ">");
-                SERVER.broadcastMessage("[ " + username + " ] " + message, this);
-                sendMessage("[ " + username + " (moi) ] " + message);
+
+                if (message.startsWith("!") && !message.equals("!exit") && !message.equals("exit")) {
+                    runCommand(message);
+                } else {
+                    System.out.println(
+                            "[o] Message reçu de " + username + ": <"
+                                    + message.substring(0, Math.min(10, message.length()))
+                                    + (message.length() > 10 ? "..." : "") + ">");
+                    SERVER.broadcastMessage("[ " + username + " ] " + message, this);
+                    sendMessage("[ " + username + " (moi) ] " + message);
+                }
             } while (!message.equals("!exit") && !message.equals("exit"));
 
             System.out.println("[*] Déconnexion de " + username);
