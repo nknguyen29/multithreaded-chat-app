@@ -141,7 +141,8 @@ public class MessageReceiver extends Thread {
                 message = receiveMessage();
 
                 System.out.println("\033[2K\r" + message);
-                System.out.print("[ " + CLIENT.getUsername() + " ] ");
+                // System.out.print("[ " + CLIENT.getUsername() + " ] ");
+                System.out.print("[>] ");
             } while (true);
         } catch (ChatAppException e) {
             System.out.println(e.getMessage());
