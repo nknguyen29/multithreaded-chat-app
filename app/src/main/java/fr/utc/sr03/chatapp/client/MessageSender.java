@@ -160,7 +160,8 @@ public class MessageSender extends Thread {
         String message = "";
         try {
             do {
-                System.out.print("[ " + CLIENT.getUsername() + " ] ");
+                // System.out.print("[ " + CLIENT.getUsername() + " ] ");
+                System.out.print("[>] ");
 
                 message = scanner.nextLine();
                 if (CLIENT.isClosed()) {
