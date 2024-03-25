@@ -7,64 +7,66 @@ import java.util.Scanner;
 import fr.utc.sr03.chatapp.ChatAppException;
 
 /**
- * The `Client` class represents a client that connects to a server using a
- * socket.
- * It creates a socket connection to the server and starts two threads: a
- * `MessageReceiver` thread
- * to receive messages from the server, and a `MessageSender` thread to send
- * messages to the server.
+ * La classe `Client` représente un client qui se connecte à un serveur en
+ * utilisant un socket.
+ * Elle crée une connexion de socket au serveur et démarre deux threads: un
+ * thread `MessageReceiver`
+ * pour recevoir des messages du serveur, et un thread `MessageSender` pour
+ * envoyer des messages au serveur.
  * 
  * @see MessageReceiver
  * @see MessageSender
  */
 public class Client {
     /**
-     * The host and port of the server to connect to.
+     * Le nom de l'hôte du serveur auquel se connecter.
      */
     private final String HOST;
 
     /**
-     * The port of the server to connect to.
+     * Le port du serveur auquel se connecter.
      */
     private final int PORT;
 
     /**
-     * The client socket used to connect to the server.
+     * Le socket client utilisé pour se connecter au serveur.
      */
     private Socket clientSocket;
 
     /**
-     * The `MessageReceiver` thread that receives messages from the server.
+     * Le thread `MessageReceiver` qui reçoit les messages du serveur.
      */
     private MessageReceiver messageReceiver;
 
     /**
-     * The `MessageSender` thread that sends messages to the server.
+     * Le thread `MessageSender` qui envoie des messages au serveur.
      */
     private MessageSender messageSender;
 
     /**
-     * The username of the client.
+     * Le nom d'utilisateur du client.
      */
     private String username;
 
     /**
-     * The scanner used to read input from the console.
+     * Le scanner utilisé pour lire l'entrée depuis la console.
      */
     Scanner scanner = new Scanner(System.in);
 
     /**
-     * Flag to indicate if the client is closed.
-     * This is used to stop the `messageReceiver` and `messageSender` threads.
+     * Drapeau (flag) pour indiquer si le client est fermé.
+     * Cela est utilisé pour arrêter les threads `messageReceiver` et
+     * `messageSender`.
      */
     private volatile boolean isClosed = false;
 
     /**
-     * Creates a new client with the specified host and port.
-     * 
-     * @param host The host of the server to connect to.
-     * @param port The port of the server to connect to.
-     * @throws ChatAppException If an error occurs while creating the client.
+     * Crée un nouveau client avec l'hôte et le port spécifiés.
+     *
+     * @param host L'hôte du serveur auquel se connecter.
+     * @param port Le port du serveur auquel se connecter.
+     * @throws ChatAppException Si une erreur se produit lors de la connexion au
+     *                          serveur.
      */
     public Client(String host, int port) throws ChatAppException {
         HOST = host;
@@ -91,43 +93,43 @@ public class Client {
     }
 
     /**
-     * Returns the host of the server to connect to.
+     * Retourne le nom de l'hôte du serveur auquel se connecter.
      * 
-     * @return The host of the server to connect to.
+     * @return Le nom de l'hôte du serveur auquel se connecter.
      */
     public String getHost() {
         return HOST;
     }
 
     /**
-     * Returns the port of the server to connect to.
+     * Retourne le port du serveur auquel se connecter.
      * 
-     * @return The port of the server to connect to.
+     * @return Le port du serveur auquel se connecter.
      */
     public int getPort() {
         return PORT;
     }
 
     /**
-     * Returns the client socket used to connect to the server.
+     * Retourne le socket client utilisé pour se connecter au serveur.
      * 
-     * @return The client socket used to connect to the server.
+     * @return Le socket client utilisé pour se connecter au serveur.
      */
     public Socket getClientSocket() {
         return clientSocket;
     }
 
     /**
-     * Sets the client socket used to connect to the server.
+     * Définit le socket client utilisé pour se connecter au serveur.
      * 
-     * @param clientSocket The client socket used to connect to the server.
+     * @param clientSocket Le socket client utilisé pour se connecter au serveur.
      */
     public void setClientSocket(Socket clientSocket) {
         this.clientSocket = clientSocket;
     }
 
     /**
-     * Closes the client socket used to connect to the server.
+     * Ferme le socket client.
      */
     public void closeClientSocket() {
         try {
@@ -140,27 +142,29 @@ public class Client {
     }
 
     /**
-     * Returns the `MessageReceiver` thread that receives messages from the server.
+     * Retourne le nom d'utilisateur du client.
      * 
-     * @return The `MessageReceiver` thread that receives messages from the server.
+     * @return Le nom d'utilisateur du client.
      */
     public String getUsername() {
         return username;
     }
 
     /**
-     * Sets the username of the client.
+     * Définit le nom d'utilisateur du client.
      * 
-     * @param username The username of the client.
+     * @param username Le nom d'utilisateur du client.
      */
     public void setUsername(String username) {
         this.username = username;
     }
 
     /**
-     * Returns the `MessageReceiver` thread that receives messages from the server.
+     * Envoie le nom d'utilisateur au serveur et attend la validation du nom
+     * d'utilisateur.
      * 
-     * @return The `MessageReceiver` thread that receives messages from the server.
+     * @throws ChatAppException Si une erreur se produit lors de la réception ou de
+     *                          l'envoi de messages.
      */
     public void replyUsername() throws ChatAppException {
         String question = messageReceiver.receiveMessage();
@@ -185,28 +189,29 @@ public class Client {
     }
 
     /**
-     * Returns the `MessageReceiver` thread that receives messages from the server.
+     * Retourne le drapeau (flag) indiquant si le client est fermé.
      * 
-     * @return The `MessageReceiver` thread that receives messages from the server.
+     * @return `true` si le client est fermé, `false` sinon.
      */
     public synchronized boolean isClosed() {
         return isClosed;
     }
 
     /**
-     * Sets the flag to indicate if the client is closed.
+     * Définit le drapeau (flag) indiquant si le client est fermé.
      * 
-     * @param closed The flag to indicate if the client is closed.
+     * @param closed `true` si le client est fermé, `false` sinon.
      */
     public synchronized void setClosed(boolean closed) {
         isClosed = closed;
     }
 
     /**
-     * Runs the client by starting the `messageReceiver` and `messageSender`
-     * threads.
+     * Exécute le client en démarrant les threads `messageReceiver` et
+     * `messageSender`.
      * 
-     * @throws ChatAppException If an error occurs while running the client.
+     * @throws ChatAppException Si une erreur se produit lors de l'exécution du
+     *                          client.
      */
     public void runClient() throws ChatAppException {
         System.out.println("[o] Connecté au serveur " + HOST + " sur le port " + PORT + ".");
@@ -216,9 +221,8 @@ public class Client {
     }
 
     /**
-     * Closes the client by stopping the `messageReceiver` and `messageSender`
-     * threads,
-     * and closing the client socket.
+     * Ferme le client en arrêtant les threads `messageReceiver` et `messageSender`,
+     * et en fermant le socket client.
      */
     public synchronized void closeClient() {
         isClosed = true;
@@ -231,7 +235,7 @@ public class Client {
     }
 
     /**
-     * Prints the title of the application.
+     * Affiche le titre de l'application.
      */
     private static void printTitle() {
         String title = "▒█▀▀▀█ ▒█▀▀█ █▀▀█ █▀▀█ - Application Client-Serveur\n"
@@ -257,9 +261,9 @@ public class Client {
     }
 
     /**
-     * The main method that runs the client application.
+     * Le point d'entrée de l'application client.
      * 
-     * @param args The command-line arguments: host and port of the server.
+     * @param args Les arguments de la ligne de commande: <host> <port>
      */
     public static void main(String[] args) {
         if (args.length < 2) {

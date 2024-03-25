@@ -1,15 +1,15 @@
 package fr.utc.sr03.chatapp;
 
 /**
- * The `ChatAppException` class is a custom exception class for the ChatApp
- * application.
- * It is used to throw exceptions with custom messages.
+ * La classe `ChatAppException` est une classe d'exception personnalisée pour
+ * l'application ChatApp.
+ * Elle est utilisée pour lancer des exceptions avec des messages personnalisés.
  */
 public class ChatAppException extends Exception {
     /**
-     * Constructs a new `ChatAppException` with the specified detail message.
+     * Construit une nouvelle `ChatAppException` avec le message détaillé spécifié.
      * 
-     * @param message the detail message
+     * @param message
      */
     public ChatAppException(String message) {
         super(message);
