@@ -295,10 +295,11 @@ public class ServerThread extends Thread {
     }
 
     public void commandHelp() throws ChatAppException {
-        sendMessage("[>] Liste des commandes disponibles:");
-        sendMessage("    - !help (!h): Affiche la liste des commandes disponibles.");
-        sendMessage("    - !users: Affiche la liste des utilisateurs connectés.");
-        sendMessage("    - !server (!serverinfo, !info): Affiche les informations du serveur.");
+        sendMessage("[>] Liste des commandes disponibles:\n"
+                + "    - !exit (exit): Déconnecte l'utilisateur du chat.\n"
+                + "    - !help (!h): Affiche la liste des commandes disponibles.\n"
+                + "    - !users: Affiche la liste des utilisateurs connectés.\n"
+                + "    - !server (!serverinfo, !info): Affiche les informations du serveur.\n");
     }
 
     public void commandUsers() throws ChatAppException {
@@ -311,7 +312,7 @@ public class ServerThread extends Thread {
     }
 
     public void commandServer() throws ChatAppException {
-        sendMessage("[>] Informations du serveur:"
+        sendMessage("[>] Informations du serveur:\n"
                 + "    - Adresse IP: " + SERVER.getServerSocket().getInetAddress().getHostAddress() + "\n"
                 + "    - Port: " + SERVER.getServerSocket().getLocalPort() + "\n"
                 + "    - Nombre de clients connectés: " + SERVER.getServerThreads().size() + "\n");
