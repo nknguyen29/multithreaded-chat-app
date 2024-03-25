@@ -7,16 +7,33 @@ import java.util.*;
 import fr.utc.sr03.chatapp.ChatAppException;
 
 /**
- * The `MessageSender` class is a thread responsible for sending messages to the server.
+ * La classe `MessageSender` est un thread qui envoie des messages au serveur.
  */
-public class MessageSender extends Thread
-{
+public class MessageSender extends Thread {
+    /**
+     * Le client auquel ce thread émetteur de messages est associé.
+     */
     private final Client CLIENT;
+
+    /**
+     * Le flux de sortie utilisé pour envoyer des messages au serveur.
+     */
     private DataOutputStream out;
+
+    /**
+     * Le scanner utilisé pour lire l'entrée depuis la console.
+     */
     private Scanner scanner;
 
-    public MessageSender(Client client) throws ChatAppException
-    {
+    /**
+     * Construit un nouveau thread émetteur de messages pour le client spécifié.
+     * 
+     * @param client le client pour lequel ce thread émetteur de messages est
+     *               associé
+     * @throws ChatAppException si une erreur survient lors de la création du flux
+     *                          de sortie
+     */
+    public MessageSender(Client client) throws ChatAppException {
         CLIENT = client;
         Socket socket = client.getClientSocket();
         try {
@@ -30,26 +47,42 @@ public class MessageSender extends Thread
         setDaemon(true);
     }
 
-    public Client getClient()
-    {
+    /**
+     * Retourne le client associé à ce thread émetteur de messages.
+     * 
+     * @return le client associé à ce thread émetteur de messages
+     */
+    public Client getClient() {
         return CLIENT;
     }
 
-    public DataOutputStream getOut()
-    {
+    /**
+     * Retourne le flux de sortie utilisé pour envoyer des messages au serveur.
+     * 
+     * @return le flux de sortie utilisé pour envoyer des messages au serveur
+     */
+    public DataOutputStream getOut() {
         return out;
     }
 
-    public void setOut(DataOutputStream out)
-    {
+    /**
+     * Modifie le flux de sortie utilisé pour envoyer des messages au serveur.
+     * 
+     * @param out le nouveau flux de sortie utilisé pour envoyer des messages au
+     *            serveur
+     */
+    public void setOut(DataOutputStream out) {
         this.out = out;
     }
 
-    public void closeOut()
-    {
+    /**
+     * Ferme le flux de sortie utilisé pour envoyer des messages au serveur.
+     */
+    public void closeOut() {
         System.out.println("[*] Fermeture du flux de sortie...");
         try {
-            if (out != null) out.close();
+            if (out != null)
+                out.close();
             System.out.println("[o] Flux de sortie fermé avec succès.");
         } catch (IOException e) {
             System.out.println("[!] Erreur lors de la fermeture du flux de sortie.");
@@ -57,25 +90,41 @@ public class MessageSender extends Thread
         }
     }
 
-    public Scanner getScanner()
-    {
+    /**
+     * Retourne le scanner utilisé pour lire l'entrée depuis la console.
+     * 
+     * @return le scanner utilisé pour lire l'entrée depuis la console
+     */
+    public Scanner getScanner() {
         return scanner;
     }
 
-    public void setScanner(Scanner scanner)
-    {
+    /**
+     * Modifie le scanner utilisé pour lire l'entrée depuis la console.
+     * 
+     * @param scanner le nouveau scanner utilisé pour lire l'entrée depuis la
+     *                console
+     */
+    public void setScanner(Scanner scanner) {
         this.scanner = scanner;
     }
 
-    public void closeMessageSender()
-    {
+    /**
+     * Ferme le thread émetteur de messages.
+     */
+    public void closeMessageSender() {
         System.out.println("[*] Fermeture du thread émetteur de messages...");
         closeOut();
         System.out.println("[o] Thread émetteur de messages fermé avec succès.");
     }
 
-    public void sendMessage(String message) throws ChatAppException
-    {
+    /**
+     * Envoie un message au serveur.
+     * 
+     * @param message le message à envoyer au serveur
+     * @throws ChatAppException si une erreur survient lors de l'envoi du message
+     */
+    public void sendMessage(String message) throws ChatAppException {
         try {
             out.writeUTF(message);
             out.flush();
@@ -87,8 +136,13 @@ public class MessageSender extends Thread
         }
     }
 
-    public void sendStatus(boolean status) throws ChatAppException
-    {
+    /**
+     * Envoie un statut au serveur.
+     * 
+     * @param status le statut à envoyer au serveur
+     * @throws ChatAppException si une erreur survient lors de l'envoi du statut
+     */
+    public void sendStatus(boolean status) throws ChatAppException {
         try {
             out.writeBoolean(status);
             out.flush();
@@ -98,9 +152,11 @@ public class MessageSender extends Thread
         }
     }
 
+    /**
+     * Exécute le thread émetteur de messages.
+     */
     @Override
-    public void run()
-    {
+    public void run() {
         String message = "";
         try {
             do {

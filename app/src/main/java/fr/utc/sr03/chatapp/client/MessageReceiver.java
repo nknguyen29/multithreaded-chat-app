@@ -6,26 +6,27 @@ import java.net.*;
 import fr.utc.sr03.chatapp.ChatAppException;
 
 /**
- * The MessageReceiver class is a thread that receives messages from the server
- * for a client.
- * It reads messages from the input stream and prints them to the console.
+ * La classe `MessageReceiver` est un thread qui reçoit des messages du serveur
+ * pour un client.
+ * Il lit les messages du flux d'entrée et les affiche dans la console.
  */
 public class MessageReceiver extends Thread {
     /**
-     * The client that this message receiver is associated with.
+     * Le client auquel ce récepteur de messages est associé.
      */
     private final Client CLIENT;
 
     /**
-     * The input stream used to read messages from the server.
+     * Le flux d'entrée utilisé pour lire les messages du serveur.
      */
     private DataInputStream in;
 
     /**
-     * Constructs a new MessageReceiver for the specified client.
+     * Construit un nouveau récepteur de messages pour le client spécifié.
      * 
-     * @param client the client to receive messages for
-     * @throws ChatAppException if an error occurs while creating the input stream
+     * @param client le client pour lequel ce récepteur de messages est associé
+     * @throws ChatAppException si une erreur survient lors de la création du flux
+     *                          d'entrée
      */
     public MessageReceiver(Client client) throws ChatAppException {
         CLIENT = client;
@@ -41,34 +42,34 @@ public class MessageReceiver extends Thread {
     }
 
     /**
-     * Returns the client that this message receiver is associated with.
+     * Retourne le client associé à ce récepteur de messages.
      * 
-     * @return the client
+     * @return le client associé à ce récepteur de messages
      */
     public Client getClient() {
         return CLIENT;
     }
 
     /**
-     * Returns the input stream used to read messages from the server.
+     * Retourne le flux d'entrée utilisé pour lire les messages du serveur.
      * 
-     * @return the input stream
+     * @return le flux d'entrée utilisé pour lire les messages du serveur
      */
     public DataInputStream getIn() {
         return in;
     }
 
     /**
-     * Sets the input stream used to read messages from the server.
+     * Modifie le flux d'entrée utilisé pour lire les messages du serveur.
      * 
-     * @param in the input stream
+     * @param in le nouveau flux d'entrée utilisé pour lire les messages du serveur
      */
     public void setIn(DataInputStream in) {
         this.in = in;
     }
 
     /**
-     * Closes the input stream used to read messages from the server.
+     * Ferme le flux d'entrée utilisé pour lire les messages du serveur.
      */
     public void closeIn() {
         System.out.println("[*] Fermeture du flux d'entrée...");
@@ -83,7 +84,7 @@ public class MessageReceiver extends Thread {
     }
 
     /**
-     * Closes the message receiver thread.
+     * Ferme le récepteur de messages.
      */
     public void closeMessageReceiver() {
         System.out.println("[*] Fermeture du thread récepteur de messages...");
@@ -92,10 +93,10 @@ public class MessageReceiver extends Thread {
     }
 
     /**
-     * Receives a message from the server.
+     * Lit un message du flux d'entrée.
      * 
-     * @return the message received
-     * @throws ChatAppException if an error occurs while receiving the message
+     * @return le message lu du flux d'entrée
+     * @throws ChatAppException si une erreur survient lors de la lecture du message
      */
     public String receiveMessage() throws ChatAppException {
         try {
@@ -115,10 +116,10 @@ public class MessageReceiver extends Thread {
     }
 
     /**
-     * Receives a status from the server.
+     * Lit un statut du flux d'entrée.
      * 
-     * @return the status received
-     * @throws ChatAppException if an error occurs while receiving the status
+     * @return le statut lu du flux d'entrée
+     * @throws ChatAppException si une erreur survient lors de la lecture du statut
      */
     public boolean receiveStatus() throws ChatAppException {
         try {
@@ -130,8 +131,7 @@ public class MessageReceiver extends Thread {
     }
 
     /**
-     * The run method of the message receiver thread.
-     * It receives messages from the server and prints them to the console.
+     * Exécute le thread récepteur de messages.
      */
     @Override
     public void run() {
