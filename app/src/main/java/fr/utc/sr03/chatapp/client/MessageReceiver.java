@@ -6,16 +6,28 @@ import java.net.*;
 import fr.utc.sr03.chatapp.ChatAppException;
 
 /**
- * The MessageReceiver class is a thread that receives messages from the server for a client.
+ * The MessageReceiver class is a thread that receives messages from the server
+ * for a client.
  * It reads messages from the input stream and prints them to the console.
  */
-public class MessageReceiver extends Thread
-{
+public class MessageReceiver extends Thread {
+    /**
+     * The client that this message receiver is associated with.
+     */
     private final Client CLIENT;
+
+    /**
+     * The input stream used to read messages from the server.
+     */
     private DataInputStream in;
 
-    public MessageReceiver(Client client) throws ChatAppException
-    {
+    /**
+     * Constructs a new MessageReceiver for the specified client.
+     * 
+     * @param client the client to receive messages for
+     * @throws ChatAppException if an error occurs while creating the input stream
+     */
+    public MessageReceiver(Client client) throws ChatAppException {
         CLIENT = client;
         Socket socket = client.getClientSocket();
         try {
@@ -28,26 +40,41 @@ public class MessageReceiver extends Thread
         setDaemon(true);
     }
 
-    public Client getClient()
-    {
+    /**
+     * Returns the client that this message receiver is associated with.
+     * 
+     * @return the client
+     */
+    public Client getClient() {
         return CLIENT;
     }
 
-    public DataInputStream getIn()
-    {
+    /**
+     * Returns the input stream used to read messages from the server.
+     * 
+     * @return the input stream
+     */
+    public DataInputStream getIn() {
         return in;
     }
 
-    public void setIn(DataInputStream in)
-    {
+    /**
+     * Sets the input stream used to read messages from the server.
+     * 
+     * @param in the input stream
+     */
+    public void setIn(DataInputStream in) {
         this.in = in;
     }
 
-    public void closeIn()
-    {
+    /**
+     * Closes the input stream used to read messages from the server.
+     */
+    public void closeIn() {
         System.out.println("[*] Fermeture du flux d'entrée...");
         try {
-            if (in != null) in.close();
+            if (in != null)
+                in.close();
             System.out.println("[o] Flux d'entrée fermé avec succès.");
         } catch (IOException e) {
             System.out.println("[!] Erreur lors de la fermeture du flux d'entrée.");
@@ -55,15 +82,22 @@ public class MessageReceiver extends Thread
         }
     }
 
-    public void closeMessageReceiver()
-    {
+    /**
+     * Closes the message receiver thread.
+     */
+    public void closeMessageReceiver() {
         System.out.println("[*] Fermeture du thread récepteur de messages...");
         closeIn();
         System.out.println("[o] Thread récepteur de messages fermé avec succès.");
     }
 
-    public String receiveMessage() throws ChatAppException
-    {
+    /**
+     * Receives a message from the server.
+     * 
+     * @return the message received
+     * @throws ChatAppException if an error occurs while receiving the message
+     */
+    public String receiveMessage() throws ChatAppException {
         try {
             return in.readUTF();
         } catch (SocketException e) {
@@ -80,8 +114,13 @@ public class MessageReceiver extends Thread
         }
     }
 
-    public boolean receiveStatus() throws ChatAppException
-    {
+    /**
+     * Receives a status from the server.
+     * 
+     * @return the status received
+     * @throws ChatAppException if an error occurs while receiving the status
+     */
+    public boolean receiveStatus() throws ChatAppException {
         try {
             return in.readBoolean();
         } catch (IOException e) {
@@ -90,9 +129,12 @@ public class MessageReceiver extends Thread
         }
     }
 
+    /**
+     * The run method of the message receiver thread.
+     * It receives messages from the server and prints them to the console.
+     */
     @Override
-    public void run()
-    {
+    public void run() {
         String message = "";
         try {
             do {
