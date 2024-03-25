@@ -366,9 +366,9 @@ Il faut cloner le projet sur la machine locale, puis ouvrir le projet dans un ID
 
 Le serveur prends en argument le numéro de port sur lequel il doit écouter. Les clients prennent en argument le nom d'hôte et le numéro de port du serveur auquel ils doivent se connecter. Par exemple, dans IntellJ IDEA, il faut ajouter les arguments dans les configurations de lancement du serveur et des clients, comme ci-dessous (Assurez-vous d'être sur -cp app) :
 
-![alt text](image-config-idea-server.png)
+![alt text](imgs/image-config-idea-server.png)
 
-![alt text](image-config-idea-client.png)
+![alt text](imgs/image-config-idea-client.png)
 
 Pour l'instant, un launch.json pour VS Code est disponible pour lancer le serveur et les clients. Le port par défaut utilisé est 8080, localhost. Ouvrez le répertoire dans VS Code, allez dans l'onglet "Run and Debug" et lancez le serveur.
 
