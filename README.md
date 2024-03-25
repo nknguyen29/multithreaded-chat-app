@@ -1,93 +1,472 @@
-# SR03 - Multithreaded Chat App
+# `SR03` - Application de chat multi*thread* en Java
 
+```text
+Devoir 1 .... :
+.... Application Client-Serveur
+.... de Chat Multithreadée
+.... avec des Sockets en Java
 
-
-## Getting started
-
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
-
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
-
-## Add your files
-
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/ee/gitlab-basics/add-file.html#add-a-file-using-the-command-line) or push an existing Git repository with the following command:
-
-```
-cd existing_repo
-git remote add origin https://gitlab.utc.fr/amoudoug/sr03-multithreaded-chat-app.git
-git branch -M main
-git push -uf origin main
+Date ............ : 2024-03-25
+UV ......... : SR03 - Architecture des applications internet
+............ : Université de Technologie de Compiègne (UTC)
+Auteurs .... : Nam Khanh NGUYEN, Adhavane MOUDOUGANNANE
 ```
 
-## Integrate with your tools
+## Introduction
 
-- [ ] [Set up project integrations](https://gitlab.utc.fr/amoudoug/sr03-multithreaded-chat-app/-/settings/integrations)
+**Attention** : pour lancer le projet, il faut fournir les arguments nécessaires pour le serveur et les clients. Pour lancer le serveur, il faut fournir le port sur lequel le serveur doit écouter (par exemple 8080). Pour lancer un client, il faut fournir le nom d'hôte et le port du serveur auquel le client doit se connecter (par exemple localhost 8080). Plus de détails dans la section [Scénarios d'installation et d'utilisation](#scénarios-dinstallation-et-dutilisation).
 
-## Collaborate with your team
+### Contexte du projet
 
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/ee/user/project/merge_requests/merge_when_pipeline_succeeds.html)
+Dans le cadre de l'UV *SR03 - Architecture des applications internet*, nous avons été amenés à réaliser une **application client-serveur de chat *multi-threadée* avec des sockets en Java**. Cette application permettra à plusieurs utilisateurs de communiquer entre eux en temps réel. Chaque utilisateur dispose d'un pseudo unique et peut envoyer des messages à tous les autres utilisateurs connectés au serveur, grâce à une **architecture client-serveur**.
 
-## Test and Deploy
+Dans la suite de ce document, nous allons expliquer les objectifs, les concepts et l'architecture de l'application, les choix de conception, les scénarios d'installation et d'utilisation, ainsi que les réflexions sur le projet.
 
-Use the built-in continuous integration in GitLab.
+### Fonctionnalités attendues
 
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/index.html)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
+#### Le client
 
-***
+- Se connecter au serveur avec un nom d'hôte et un port
+- Envoyer des messages au serveur grâce à un *thread* d'envoi
+- Recevoir des messages du serveur grâce à un *thread* de réception
+- Demander à l'utilisateur de choisir un pseudo
+  - Ce pseudo sera envoyé au serveur pour vérification (**unicité**).
+  - Si le serveur n'accepte pas le pseudo, le client demandera à l'utilisateur d'en choisir un autre
+  - Si le serveur l'accepte, le client pourra commencer à envoyer et recevoir des messages
+- Se déconnecter du serveur avec un mot-clé (`exit` par exemple)
+- Gérer les erreurs et exceptions (déconnexion soudaine, communication échouée, saisie incorrecte, etc.)
 
-# Editing this README
+#### Le serveur
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+- Accepter les connexions clients et lancer un *thread* de communication pour chaque client
+- Gérer la validité des pseudos des clients
+  - Vérifier l'unicité du pseudo (avec une liste des pseudos qui sont en cours d'être utilisés)
+  - Envoyer un message d'erreur si le pseudo existe déjà
+  - Accepter le pseudo et ajouter le client à la liste des clients connectés
+  - Supprimer le client de la liste des clients connectés lorsqu'il se déconnecte
+  - Libérer également son pseudo pour qu'un autre client puisse l'utiliser
+- Diffuser les messages d'un client à tous les autres clients
+- Avertir les clients lorsqu'un nouveau client se connecte et se déconnecte
+- Gérer les erreurs et exceptions (déconnexion soudaine, communication échouée, saisie incorrecte, etc.)
+- Gérer les commandes des clients (`exit` pour se déconnecter, `help` pour afficher l'aide, etc.)
 
-## Suggestions for a good README
+### Concepts et architecture
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+L'application est basée sur une **architecture client-serveur**. Ci-dessous, nous décrivons les principales étapes de l'application, ainsi que les classes et les *threads* implémentés pour chaque étape.
 
-## Name
-Choose a self-explaining name for your project.
+#### Fonctionnement de l'application
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+1. Le serveur est lancé sur une machine distante avec un port spécifique (ex: 8080).  
+   Le serveur est un processus qui tourne en permanence et qui accepte les connexions des clients.
+2. Le client se connecte au serveur avec le nom d'hôte et le port du serveur.  
+   À chaque connexion, le serveur lance un ***thread* pour gérer la communication avec le client**.  
+   Chaque client est un processus qui se connecte au serveur et qui dispose **deux *threads***, un pour envoyer des messages et un pour recevoir des messages.
+3. Le client choisit un pseudo unique. Il doit d'abord envoyer le pseudo au serveur pour vérification.
+   - Si le pseudo est accepté, le client peut commencer à envoyer et recevoir des messages.
+   - Si le pseudo est refusé, le client doit choisir un autre pseudo.
+4. Le client peut envoyer au ***thread* du serveur** associé grâce à son ***thread* d'envoi**.
+   Inversement, le client peut recevoir des messages du *thread* du serveur associé grâce à son ***thread* de réception**.
+5. Les messages sont diffusés **à tous les autres clients connectés** par le serveur.
+   De plus, le serveur peut avertir les clients lorsqu'un nouveau client se connecte et se déconnecte.
+   
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+SCHEMA
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+-------------------------------------------------------------------------------------------------------------------------------
 
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
 
-## License
-For open source projects, say how it is licensed.
 
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+
+Côté client :
+
+- `Client.java` : la classe principale du côté client :
+  - Le constructeur de la classe `Client` crée un Socket pour se connecter au serveur. Ce socket sera utilisé par les *threads* `MessageSender` et `MessageReceiver`.
+  - Cette classe contient la méthode `runClient()`.
+    - Cette méthode essaie d'abord de gérer le pseudo (avec `attemptSetUserName`, la méthode demande à l'utilisateur de choisir un pseudo, envoie le pseudo au serveur, attend la confirmation du serveur et demande à l'utilisasteur de choisir un autre pseudo si nécessaire).
+    - Puis, `runClient()` lance les méthodes `messageSender()` et `messageReceiver()` pour lancer les *thread*s capable d'envoyer et de recevoir des messages.
+- `MessageSender.java` : un *thread* disponsant d'un DataOutputStream crée à partir du Socket de Client, qui envoie les messages au serveur.
+- `MessageReceiver.java` : un *thread* disponsant d'un DataInputStream crée à partir du Socket de Client, qui reçoit les messages du serveur.
+- `main` : la méthode principale qui crée une instance de `Client` et lance la méthode `runClient()`. Cette méthode vérifie d'abord si les arguments de la ligne de commande sont corrects (nom d'hôte et port).
+
+Côté serveur :
+
+- `Server.java` : la classe principale du côté serveur :
+  - Le constructeur de la classe `Server` crée un ServerSocket pour accepter les connexions des clients. Ce ServerSocket sera utilisé par les *thread*s `Server*Thread*`.
+  - Cette classe contient la méthode `runServer()`.
+    - Cette méthode lance un *thread* pour chaque client qui se connecte au serveur.
+- `Server*Thread*.java` : un *thread* capable de :
+  - vérifier l'unicité du pseudo avec une liste des pseudos qui sont en cours d'être utilisés (en appelant la méthode du serveur `SERVER.handleNewUser()`),
+  - ajouter le client à la liste des clients connectés,
+  - recevoir les messages d'un client avec un DataInputStream.
+  - diffuser les messages d'un client à tous les autres clients (en appelant la méthode du serveur `SERVER.broadcastMessage()`, utilisant un DataOutputStream pour chaque client connecté),
+  - gérer les commandes de déconnexion,
+  - supprimer le client de la liste des clients connectés et libérer son pseudo.
+- `main` : la méthode principale qui crée une instance de `Server` et lance la méthode `runServer()`. Cette méthode vérifie d'abord si les arguments de la ligne de commande sont corrects (port).
+
+### Objectifs et cas d'utilisation théoriques
+
+L'objectif de ce projet, en plus de valider les compétences en Java, est de comprendre le fonctionnement d'une application client-serveur multi*thread*ée. Il s'agit de mettre en pratique les notions de sockets, de *thread*s, de gestion des erreurs et exceptions.
+
+Les cas d'utilisation théoriques sont les suivants :
+
+- Un utilisateur se connecte au serveur.
+  - L'utilisateur choisit un pseudo.
+    - Le pseudo est accepté ou refusé par le serveur, en fonction de son unicité.
+    - L'utilisateur doit choisir un autre pseudo si le pseudo est refusé.
+  - L'utilisateur envoie un message.
+  - L'utilisateur reçoit des messages des autres utilisateurs.
+- L'utilisateur se déconnecte.
+  - L'utilisateur envoie un message de déconnexion.
+    - Dans ce cas, le serveur supprime l'utilisateur de la liste des utilisateurs connectés, libère son pseudo et informe les autres utilisateurs de sa déconnexion.
+  - L'utilisateur peut se déconnecter sans que le serveur ne reçoive de message de déconnexion.
+    - Dans ce cas, le serveur doit gérer la déconnexion de l'utilisateur et informer les autres utilisateurs de sa déconnexion.
+
+## Choix de conception
+
+### Gestion de client-serveur
+
+Le serveur accepte les connexions des clients (avec la méthode `accept()`) et lance un *thread* pour chaque client:
+
+```java
+    public void runServer() throws ChatAppException
+    {
+      // ...
+            while (true) {
+                Socket socket = serverSocket.accept();
+                System.out.println("Connexion établie");
+
+                Server*Thread* server*Thread* = new Server*Thread*(this, socket);
+                addServer*Thread*(server*Thread*);
+                server*Thread*.start();
+            }
+      // ...
+    }
+```
+
+Le client se connecte au serveur et lance deux *thread*s : un pour envoyer des messages et un pour recevoir des messages. Avant de commencer à envoyer et recevoir des messages, le client doit d'abord choisir un pseudo unique. Pour cela, la méthode `replyUsername()` est appelée dans `runClient()`.
+
+```java
+
+    public void runClient() throws ChatAppException
+    {
+        System.out.println("Connecté au serveur");
+        replyUsername();
+        messageReceiver.start();
+        messageSender.start();
+    }
+```
+
+Le serveur gère les pseudos, les messages et les déconnexions avec des *thread*s `Server*Thread*`:
+
+```java
+    @Override
+    public void run()
+    {
+        try {
+            String username = askUsername();
+            String message = "";
+            do {
+                message = receiveMessage();
+                // ...
+                SERVER.broadcastMessage(username + "a dit" + message, this);
+            } while (!message.equals("!exit") && !message.equals("exit"));
+
+            System.out.println("Déconnexion de " + username);
+        } catch (ChatAppException e) {
+            System.out.println(e.getMessage());
+        } finally {
+            closeServer*Thread*();
+        }
+    }
+```
+
+### Question 1 : Gestion des pseudos
+
+- Le client demande à l'utilisateur de choisir un pseudo.
+  - Ce pseudo est envoyé au serveur pour vérification (unicité).
+  - Si le serveur n'accepte pas le pseudo, le client demande à l'utilisateur d'en choisir un autre.
+  - Si le serveur l'accepte, le client peut commencer à envoyer et recevoir des messages.
+
+#### Côté client : gestion du pseudo
+
+Pour implémenter cette logique, le client va donc devoir exécuter une séquence d'actions avant que l'utilisateur puisse envoyer et recevoir des messages : il s'agit de la méthode `replyUsername()`.
+
+```java
+   public void replyUsername() throws ChatAppException
+    {
+        String question = messageReceiver.receiveMessage();
+        String message = "";
+        boolean validUsername = false;
+
+        do {
+            System.out.print(question);
+            username = scanner.nextLine().trim();
+
+            messageSender.sendMessage(username);
+            System.out.println("[*] En attente de validation du nom d'utilisateur...");
+
+            message = messageReceiver.receiveMessage();
+            System.out.print(message);
+            validUsername = messageReceiver.receiveStatus();
+        } while (!validUsername);
+        // Keep asking for a username until it's accepted
+
+        System.out.println("\n[o] Nom d'utilisateur validé: " + username);
+        System.out.println();
+    }
+```
+
+- La méthode `replyUsername()`, attends d'abord que le serveur lui envoie un message pour demander au client de choisir un pseudo. Elle pose donc cette question à l'utilisateur.
+- L'utilisateur va choisir son pseudo avec le terminal. `replyUsername()` va ensuite envoyer ce pseudo au serveur.
+- Le serveur lui répondra si le pseudo est accepté ou non avec un status code.
+  - Pour cela, la classe `MessageReceiver` dispose de `receiveMessage()` qui permet de lire les messages du serveur, ainsi que `receiveStatus()` qui permet de lire les status codes.
+- Si le pseudo est accepté, la méthode affiche la confirmation. Sinon, elle demande à l'utilisateur de choisir un autre pseudo.
+
+#### Côté serveur : gestion du pseudo
+
+Côté serveur, pour communiquer à la méthode `replyUsername()` du client, le serveur dispose de `askUsername()` dans `Server*Thread*`.
+
+```java
+    public String askUsername() throws ChatAppException
+    {
+        String username = "";
+        sendMessage("\nVeuillez entrer un nom d'utilisateur: ");
+        boolean isUsernameValid = false;
+
+        do {
+            username = receiveMessage();
+
+            if (SERVER.isUsernameTaken(username)) {
+                sendMessage("[!] Ce nom d'utilisateur est déjà pris.");
+                sendStatus(false);
+            } else if (username.isEmpty()) {
+                sendMessage("[!] Le nom d'utilisateur ne peut pas être vide.");
+                sendStatus(false);
+            } else {
+                isUsernameValid = true;
+            }
+        } while (!isUsernameValid);
+
+        sendStatus(true);
+        SERVER.addServer*Thread*ByUsername(username, this);
+        return username;
+    }
+```
+
+- La méthode `askUsername()` demande au client de choisir un pseudo.
+  - Elle vérifie si le pseudo est déjà pris ou vide avec `isUsernameTaken()`.
+    - `isUsernameTaken()` se base sur une dictionnaire `server*Thread*sByUsername`, qui contient les pseudos des clients connectés avec les *thread*s correspondants.
+    - `isUsernameTaken()` fonctionne également même si le pseudo est en majuscule ou minuscule (par exemple 'DAvid' ou 'dAvId') en utilisant `equalsIgnoreCase()`.
+  - Si le pseudo est valide, elle l'ajoute à la liste des pseudos utilisés et renvoie le status true.
+    - Pour cela, la classe `Server*Thread*` dispose de `sendStatus()` qui permet d'envoyer un status code au client, ainsi que `sendMessage()` qui permet d'envoyer des messages au client.
+  - La méthode `addServer*Thread*ByUsername()` ajoute le pseudo et le client à la dictionnaire des pseudos utilisés `server*Thread*sByUsername`.
+
+### Question 2 : Gestion des déconnexions
+
+Le client peut se déconnecter du serveur en envoyant un message de déconnexion. Dans ce cas, le serveur supprime le client de la liste des clients connectés, libère son pseudo, informe les autres clients de sa déconnexion et supprime le *thread* dédié au client.
+
+Dans l'autre sens i.e le serveur se déconnecte du client, pour l'instant, il n'existe pas de fonctionalité pour demander "gentiment" au client de se déconnecter du serveur ("bannir" un client depuis le terminal du serveur). La seule exception à gérer est donc si le serveur se déconnecte du client de manière soudaine (crash du serveur par exemple). Dans ce cas, le client doit afficher au terminal un message d'erreur et de se déconnecter.
+
+Lorsque le serveur se déconnecte de manière soudainement, le `MessageReceiver` *thread* du client est le premier à recevoir une exception. Le client peut donc gérer cette exception et se déconnecter du serveur.
+
+```java
+    public String receiveMessage() throws ChatAppException
+    {
+        try {
+            return in.readUTF();
+        } catch (SocketException e) {
+            if (e.getMessage().equals("Connection reset")) {
+                throw new ChatAppException("\033[2K\r[!] Connexion perdue avec le serveur\n"
+                        + "    Vérifiez que le serveur est toujours en ligne.");
+            } else {
+                throw new ChatAppException("[!] Erreur lors de la réception d'un message pour le client "
+                        + CLIENT.getHost() + ":" + CLIENT.getPort());
+            }
+        } catch (IOException e) {
+            throw new ChatAppException("[!] Erreur lors de la réception d'un message pour le client "
+                    + CLIENT.getHost() + ":" + CLIENT.getPort());
+        }
+    }
+```
+
+L'exception a donc été levée par `MessageReceiver`, ce *thread* fait appel à la méthode `closeClient()` de `Client` pour se déconnecte du serveur. Le `main()` de `Client` va finalement afficher le message de déconnexion à l'utilisateur au terminal.
+
+En plus, du côté serveur, nous avons implémenté un shutdownHook qui fait appel à méthode `closeServer()`, qui ferme les *thread*s du serveur et le socket du serveur. Le shutdownHook est un *thread* qui s'exécute quand le serveur est arrêté (avec `CTRL+C` par exemple). L'idée est de pouvoir fermer le serveur proprement en utilisant `Ctrl+C` dans le terminal.
+
+```java
+    public void closeServer()
+    {
+        isClosed = true;
+
+        System.out.println("[*] Arrêt du serveur...");
+        closeServer*Thread*s();
+        closeServerSocket();
+        System.out.println("[o] Serveur arrêté avec succès.");
+    }
+```
+
+Un autre souci était de gérer les déconnexions si le client se déconnecte sans envoyer de message de déconnexion. Notre solution consiste de gérer les exceptions dans Server*Thread*. Si le serveur*Thread* reçoit une exception (notamment au niveau de la réception et émission de messages), il considère que le client s'est déconnecté et fait donc appel à `closeServer*Thread*()` pour fermer le *thread* du client.
+
+```java
+    @Override
+    public void run()
+    {
+        try {
+            String username = askUsername();
+            String message = "";
+            do {
+                message = receiveMessage();
+                // ...
+                SERVER.broadcastMessage(username + "a dit" + message, this);
+            } while (!message.equals("!exit") && !message.equals("exit"));
+
+            System.out.println("Déconnexion de " + username);
+        } catch (ChatAppException e) {
+            System.out.println(e.getMessage());
+        } finally {
+            closeServer*Thread*();
+        }
+    }
+
+```
+
+### Gestion des exceptions
+
+Pour les exceptions, nous avons fait une classe `ChatAppException` qui hérite de `Exception`. Cette classe permet de gérer les exceptions personnalisées pour notre application de chat.
+
+Pour l'instant, les exceptions qui se produisent lors de déroulement de l'application sont gérées par les *thread*s `MessageSender` et `MessageReceiver` du côté client, et par les *thread*s `Server*Thread*` du côté serveur. Les exceptions sont attrapées, gérées et affichés au terminal en français pour l'utilisateur.
+
+### Réflexions
+
+#### Sur la façon de gérer des confirmations du serveur (par exemple si pseudo accepté ou non)
+
+- Pour l'instant, le serveur envoie un message de confirmation au client pour lui dire si le pseudo est accepté. Le client attend ce message pour savoir s'il doit demander à l'utilisateur de choisir un autre pseudo.
+- Nous avons pensé à utiliser des codes de retour (ex: 200 pour OK, 400 pour KO) pour gérer les confirmations du serveur. Cela permettrait de ne pas envoyer de message de confirmation, mais d'envoyer un code de retour. Cela pourrait être plus rapide et plus efficace.
+- Une autre solution est à utiliser des exceptions pour gérer les erreurs et les confirmations du serveur. Cela permettrait de ne pas envoyer de message de confirmation, mais de simplement envoyer une exception.
+- Au début, nous avons envisagé d'utiliser Singleton pour le serveur, pour pouvoir réutiliser sa méthode de vérification de l'unicité du pseudo.
+  - Dans ce cas, le client lance la méthode `SERVER.isUsernameTaken()` pour vérifier le pseudo, puis décider lui-même si le pseudo est accepté ou non. Cela permettrait de ne pas envoyer de message de confirmation.
+  - Cependant, cela pourrait poser des problèmes, notamment en terme de sécurité. En effet, il pourrait être possible de manipuler le client pour ajouter des clients sans vérifier l'unicité du pseudo. Comme mentionné ci-dessus, le client décide lui-même si le pseudo est accepté ou non.
+    - Dans un scénario réel i.e lors du déploiment, le serveur sera tourné sur une machine de confiance, mais le programme client sera donné aux utilisateurs. Dans ce cas, il n'est pas possible de faire confiance au client pour vérifier l'unicité du pseudo.
+    - De ce fait, toutes les vérifications, y compris l'unicité du pseudo, doivent être faites par le serveur.
+
+## Scénarios d'installation et d'utilisation
+
+### Installation
+
+Le projet se trouve sur GitLab à l'adresse suivante : [https://gitlab.utc.fr/amoudoug/sr03-multi*thread*ed-chat-app](https://gitlab.utc.fr/amoudoug/sr03-multi*thread*ed-chat-app).
+
+Il faut cloner le projet sur la machine locale, puis ouvrir le projet dans un IDE (ex: VS Code, IntelliJ IDEA, Eclipse etc). Le projet a été testé sous VS Code, et il y a un launch.json pour lancer le serveur et les clients avec des arguments par défaut (port 8080 pour le serveur, et localhost avec port 8080 pour le client). Si vous utilisez un autre IDE, il faudra adapter le launch configuration pour pouvoir fournir les arguments nécessaires.
+
+Le serveur prends en argument le numéro de port sur lequel il doit écouter. Les clients prennent en argument le nom d'hôte et le numéro de port du serveur auquel ils doivent se connecter. Par exemple, dans IntellJ IDEA, il faut ajouter les arguments dans les configurations de lancement du serveur et des clients, comme ci-dessous (Assurez-vous d'être sur -cp app) :
+
+![alt text](imgs/image-config-idea-server.png)
+
+![alt text](imgs/image-config-idea-client.png)
+
+Pour l'instant, un launch.json pour VS Code est disponible pour lancer le serveur et les clients. Le port par défaut utilisé est 8080, localhost. Ouvrez le répertoire dans VS Code, allez dans l'onglet "Run and Debug" et lancez le serveur.
+
+![alt text](/imgs/image.png)
+
+Puis, lancez un ou plusieurs clients. Il est également possible d'utiliser le bouton "Run" en haut à droite sur le fichier `Client.java` et `Server.java` pour lancer le serveur et les clients directement. Assurez vous d'être sur le bon fichier avant de cliquer sur "Run" (`Client.java` pour lancer un client et `Server.java` pour lancer le serveur).
+
+![alt text](/imgs/image-2.png)
+
+Il est possible de lancer plusieurs clients en même temps. Il suffit de changer les terminals dans VS Code pour voir les messages envoyés et reçus par chaque client. Le changement de terminal se fait en cliquant sur les onglets en bas à gauche de l'écran.
+
+![alt text](/imgs/image-3.png)
+  
+### Cas d'utilisation
+
+#### Cas d'utilisation 1 : Lancement du serveur
+
+![alt text](/imgs/image-4.png)
+
+- Le serveur est lancé avec le port 8080.
+- Le serveur affiche un message pour indiquer qu'il est en attente de connexions.
+
+#### Cas d'utilisation 2 : Connexion d'un client
+
+![alt text](/imgs/image-5.png)
+
+- Le client se connecte au serveur avec le nom d'hôte et le port.
+- Le client demande à l'utilisateur de choisir un pseudo.
+
+#### Cas d'utilisation 3 : Choix d'un pseudo
+
+![alt text](/imgs/image-6.png)
+
+- L'utilisateur choisit un pseudo.
+- Le serveur vérifie l'unicité du pseudo.
+- Si le pseudo est accepté, le client peut commencer à envoyer et recevoir des messages.
+
+![alt text](/imgs/image-7.png)
+
+- Si le pseudo est refusé, le client demande à l'utilisateur de choisir un autre pseudo.
+
+![alt text](/imgs/image-8.png)
+
+![alt text](/imgs/image-9.png)
+
+#### Cas d'utilisation 4 : Envoi et réception de messages
+
+![alt text](/imgs/image-10.png)
+
+- Le client envoie un message.
+- Le client reçoit des messages des autres utilisateurs.
+- Les messages sont diffusés à tous les utilisateurs connectés, sauf à l'utilisateur qui a envoyé le message. // TODO
+
+#### Cas d'utilisation 5 : Déconnexion d'un client
+
+Déconnexion d'un client avec un message de déconnexion.
+
+![alt text](/imgs/image-11.png)
+
+![alt text](/imgs/image-12.png)
+
+![alt text](/imgs/image-13.png)
+
+- L'utilisateur se déconnecte du serveur avec un mot-clé.
+- Le serveur supprime l'utilisateur de la liste des utilisateurs connectés, libère son pseudo et informe les autres utilisateurs de sa déconnexion.
+- Le client affiche un message de déconnexion à l'utilisateur.
+- Le serveur affiche un message pour indiquer que l'utilisateur s'est déconnecté.
+
+Déconnexion d'un client sans message de déconnexion.
+
+![alt text](/imgs/image-14.png)
+
+- L'utilisateur se déconnecte du serveur sans envoyer de message de déconnexion.
+- Le serveur lève une exception et supprime l'utilisateur de la liste des utilisateurs connectés, libère son pseudo et informe les autres utilisateurs de sa déconnexion.
+
+#### Cas d'utilisation 6 : Arrêt du serveur
+
+![alt text](/imgs/image-15.png)
+
+- Le serveur est arrêté avec `Ctrl+C`.
+- Le serveur affiche un message pour indiquer qu'il est en train de s'arrêter.
+- Le serveur ferme les *thread*s et le socket du serveur.
+- Le serveur affiche un message pour indiquer qu'il s'est arrêté avec succès.
+
+![alt text](/imgs/image-16.png)
+
+- Le client affiche un message pour indiquer que la connexion avec le serveur a été perdue.
+- Le client se déconnecte donc du serveur.
+
+## Conclusion
+
+Pour l'instant, l'application fonctionne correctement. Les clients peuvent se connecter au serveur, envoyer et recevoir des messages. Le serveur gère les connexions des clients, les pseudos, les messages et les déconnexions. Les erreurs et exceptions sont gérées et affichées au terminal en français. Le serveur et le client peuvent être arrêté proprement avec des messages ou avec `Ctrl+C`, et les déconnexions soudaines sont également gérées.
+
+En termes d'améliorations futures, il existe des fonctionalités supplémentaires à envisager (hors du cadre de projet), notamment en terme de gestion d'utilisateurs ("bannir" un client depuis le terminal du serveur par exemple), ou encore une fonctionalité pour envoyer des messages privés à un utilisateur spécifique.
+
+## Auteurs
+
+- [Nam Khanh Nguyen](mailto:nam-khanh.nguyen@etu.utc.fr)
+- [Adhavane Moudougannane](mailto:adhavane.moudougannane@etu.utc.fr)
+
+Réalisé dans le cadre de l'UV SR03 : Architecture des applications internet - Université de Technologie de Compiègne.

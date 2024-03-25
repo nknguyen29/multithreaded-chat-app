@@ -6,18 +6,57 @@ import java.util.*;
 
 import fr.utc.sr03.chatapp.ChatAppException;
 
-public class Server
-{
+/**
+ * La classe `Server` représente un serveur qui accepte les connexions de
+ * clients en utilisant un socket.
+ * Elle crée un socket serveur pour écouter les connexions entrantes des clients
+ * et crée un thread `ServerThread` pour chaque client connecté.
+ * 
+ * @see ServerThread
+ */
+public class Server {
+    /**
+     * Le port sur lequel le serveur écoute les connexions entrantes.
+     */
     private final int PORT;
+
+    /**
+     * Le socket serveur utilisé pour écouter les connexions entrantes des clients.
+     */
     private ServerSocket serverSocket;
+
+    /**
+     * La liste des threads serveur associés à chaque client connecté.
+     * Cette liste est utilisée pour envoyer des messages à tous les clients.
+     */
     private HashSet<ServerThread> serverThreads = new HashSet<ServerThread>();
+
+    /**
+     * La table de hachage qui associe les noms d'utilisateur aux threads serveur.
+     * Cette table est utilisée pour envoyer des messages à un client spécifique.
+     */
     private HashMap<String, ServerThread> serverThreadsByUsername = new HashMap<String, ServerThread>();
 
+    /**
+     * Drapeau (flag) pour indiquer si le serveur est fermé.
+     * Cela est utilisé pour arrêter les threads `serverThreads`.
+     */
     private volatile boolean isClosed = false;
+
+    /**
+     * Le hook de fermeture utilisé pour arrêter le serveur proprement.
+     */
     private Thread shutdownHook;
 
-    public Server(int port) throws ChatAppException
-    {
+    /**
+     * Construit un nouveau serveur qui écoute les connexions entrantes sur le port
+     * spécifié.
+     * 
+     * @param port le port sur lequel le serveur écoute les connexions entrantes
+     * @throws ChatAppException si une erreur survient lors de la création du socket
+     *                          serveur
+     */
+    public Server(int port) throws ChatAppException {
         System.out.println("[*] Initialisation du serveur...");
 
         PORT = port;
@@ -36,8 +75,7 @@ public class Server
 
         isClosed = false;
         shutdownHook = new Thread() {
-            public void run()
-            {
+            public void run() {
                 closeServer();
 
                 System.out.println("\n\nMerci d'avoir utilisé notre application !");
@@ -47,23 +85,42 @@ public class Server
         Runtime.getRuntime().addShutdownHook(shutdownHook);
     }
 
-    public int getPort()
-    {
+    /**
+     * Retourne le port sur lequel le serveur écoute les connexions entrantes.
+     * 
+     * @return le port sur lequel le serveur écoute les connexions entrantes
+     */
+    public int getPort() {
         return PORT;
     }
 
-    public ServerSocket getServerSocket()
-    {
+    /**
+     * Retourne le socket serveur utilisé pour écouter les connexions entrantes des
+     * clients.
+     * 
+     * @return le socket serveur utilisé pour écouter les connexions entrantes des
+     *         clients
+     */
+    public ServerSocket getServerSocket() {
         return serverSocket;
     }
 
-    public void setServerSocket(ServerSocket serverSocket)
-    {
+    /**
+     * Modifie le socket serveur utilisé pour écouter les connexions entrantes des
+     * clients.
+     * 
+     * @param serverSocket le nouveau socket serveur utilisé pour écouter les
+     *                     connexions entrantes des clients
+     */
+    public void setServerSocket(ServerSocket serverSocket) {
         this.serverSocket = serverSocket;
     }
 
-    public void closeServerSocket()
-    {
+    /**
+     * Ferme le socket serveur utilisé pour écouter les connexions entrantes des
+     * clients.
+     */
+    public void closeServerSocket() {
         System.out.println("[*] Fermeture du socket serveur...");
         try {
             serverSocket.close();
@@ -73,30 +130,47 @@ public class Server
         }
     }
 
-    public HashSet<ServerThread> getServerThreads()
-    {
+    /**
+     * Retourne la liste des threads serveur associés à chaque client connecté.
+     * 
+     * @return la liste des threads serveur associés à chaque client connecté
+     */
+    public HashSet<ServerThread> getServerThreads() {
         return serverThreads;
     }
 
-    public void addServerThread(ServerThread serverThread)
-    {
+    /**
+     * Ajoute un thread serveur à la liste des threads serveur associés à chaque
+     * client connecté.
+     * 
+     * @param serverThread le thread serveur à ajouter
+     */
+    public void addServerThread(ServerThread serverThread) {
         serverThreads.add(serverThread);
         System.out.println("[o] Nouveau thread serveur ajouté pour le client "
                 + serverThread.getClientSocket().getInetAddress().getHostAddress() + ":"
                 + serverThread.getClientSocket().getPort());
     }
 
-    public void removeServerThread(ServerThread serverThread)
-    {
+    /**
+     * Retire un thread serveur de la liste des threads serveur associés à chaque
+     * client connecté.
+     * 
+     * @param serverThread le thread serveur à retirer
+     */
+    public void removeServerThread(ServerThread serverThread) {
         serverThreads.remove(serverThread);
         System.out.println("[o] Thread serveur retiré pour le client "
                 + serverThread.getClientSocket().getInetAddress().getHostAddress() + ":"
                 + serverThread.getClientSocket().getPort());
     }
 
-    public void closeServerThreads()
-    {
-        if (serverThreads.isEmpty()) return;
+    /**
+     * Ferme tous les threads serveur associés à chaque client connecté.
+     */
+    public void closeServerThreads() {
+        if (serverThreads.isEmpty())
+            return;
 
         System.out.println("[*] Fermeture des connexions clients...");
         for (ServerThread serverThread : serverThreads) {
@@ -106,20 +180,35 @@ public class Server
         System.out.println("[o] Connexions clients fermées avec succès.");
     }
 
-    public HashMap<String, ServerThread> getServerThreadsByUsername()
-    {
+    /**
+     * Retourne la table de hachage qui associe les noms d'utilisateur aux threads
+     * serveur.
+     * 
+     * @return la table de hachage qui associe les noms d'utilisateur aux threads
+     *         serveur
+     */
+    public HashMap<String, ServerThread> getServerThreadsByUsername() {
         return serverThreadsByUsername;
     }
 
-    public void addServerThreadByUsername(String username, ServerThread serverThread)
-    {
+    /**
+     * Associe un thread serveur à un nom d'utilisateur.
+     * 
+     * @param username     le nom d'utilisateur
+     * @param serverThread le thread serveur à associer
+     */
+    public void addServerThreadByUsername(String username, ServerThread serverThread) {
         serverThreadsByUsername.put(username, serverThread);
         System.out.println("[o] Association du thread serveur avec le nom d'utilisateur: "
                 + username);
     }
 
-    public void removeServerThreadByUsername(String username)
-    {
+    /**
+     * Retire un thread serveur associé à un nom d'utilisateur.
+     * 
+     * @param username le nom d'utilisateur
+     */
+    public void removeServerThreadByUsername(String username) {
         // No need to check if the username is in the map
         // because the remove method does nothing if the key is not present.
         serverThreadsByUsername.remove(username);
@@ -127,8 +216,13 @@ public class Server
                 + username);
     }
 
-    public String findUsernameByServerThread(ServerThread serverThread)
-    {
+    /**
+     * Retourne le nom d'utilisateur associé à un thread serveur.
+     * 
+     * @param serverThread le thread serveur
+     * @return le nom d'utilisateur associé au thread serveur
+     */
+    public String findUsernameByServerThread(ServerThread serverThread) {
         for (Map.Entry<String, ServerThread> entry : serverThreadsByUsername.entrySet()) {
             if (entry.getValue().equals(serverThread)) {
                 return entry.getKey();
@@ -137,21 +231,35 @@ public class Server
         return null;
     }
 
-    public void removeServerThreadByUsername(ServerThread serverThread)
-    {
+    /**
+     * Retire un thread serveur associé à un nom d'utilisateur.
+     * 
+     * @param username le nom d'utilisateur
+     */
+    public void removeServerThreadByUsername(ServerThread serverThread) {
         String username = findUsernameByServerThread(serverThread);
         if (username != null) {
             removeServerThreadByUsername(username);
         }
     }
 
-    public Set<String> getConnectedUsernames()
-    {
+    /**
+     * Retourne l'ensemble des noms d'utilisateur des clients connectés.
+     * 
+     * @return l'ensemble des noms d'utilisateur des clients connectés
+     */
+    public Set<String> getConnectedUsernames() {
         return serverThreadsByUsername.keySet();
     }
 
-    public boolean isUsernameTaken(String username)
-    {
+    /**
+     * Retourne `true` si le nom d'utilisateur est déjà pris par un client connecté.
+     * 
+     * @param username le nom d'utilisateur
+     * @return `true` si le nom d'utilisateur est déjà pris par un client connecté,
+     *         `false` sinon
+     */
+    public boolean isUsernameTaken(String username) {
         for (String connectedUsername : getConnectedUsernames()) {
             if (connectedUsername.equalsIgnoreCase(username)) {
                 return true;
@@ -161,35 +269,64 @@ public class Server
         // return serverThreadsByUsername.containsKey(username);
     }
 
-    public synchronized boolean isClosed()
-    {
+    /**
+     * Retourne `true` si le serveur est fermé.
+     * 
+     * @return `true` si le serveur est fermé, `false` sinon
+     */
+    public synchronized boolean isClosed() {
         return isClosed;
     }
 
-    public synchronized void setClosed(boolean closed)
-    {
+    /**
+     * Modifie le drapeau (flag) indiquant si le serveur est fermé.
+     * 
+     * @param closed le nouveau drapeau (flag) indiquant si le serveur est fermé
+     */
+    public synchronized void setClosed(boolean closed) {
         isClosed = closed;
     }
 
-    public Thread getShutdownHook()
-    {
+    /**
+     * Retourne le hook de fermeture utilisé pour arrêter le serveur proprement.
+     * 
+     * @return le hook de fermeture utilisé pour arrêter le serveur proprement
+     */
+    public Thread getShutdownHook() {
         return shutdownHook;
     }
 
-    public void setShutdownHook(Thread shutdownHook)
-    {
+    /**
+     * Modifie le hook de fermeture utilisé pour arrêter le serveur proprement.
+     * 
+     * @param shutdownHook le nouveau hook de fermeture utilisé pour arrêter le
+     *                     serveur proprement
+     */
+    public void setShutdownHook(Thread shutdownHook) {
         this.shutdownHook = shutdownHook;
     }
 
-    public void broadcastMessage(String message)
-    {
+    /**
+     * Envoie un message à tous les clients connectés.
+     * 
+     * @param message le message à envoyer à tous les clients connectés
+     * @throws ChatAppException si une erreur survient lors de l'envoi du message
+     */
+    public void broadcastMessage(String message) throws ChatAppException {
         for (ServerThread serverThread : serverThreads) {
             serverThread.sendMessage(message);
         }
     }
 
-    public void broadcastMessage(String message, ServerThread sender)
-    {
+    /**
+     * Envoie un message à tous les clients connectés, sauf à l'expéditeur.
+     * 
+     * @param message le message à envoyer à tous les clients connectés, sauf à
+     *                l'expéditeur
+     * @param sender  le thread serveur de l'expéditeur
+     * @throws ChatAppException si une erreur survient lors de l'envoi du message
+     */
+    public void broadcastMessage(String message, ServerThread sender) throws ChatAppException {
         for (ServerThread serverThread : serverThreads) {
             if (!serverThread.equals(sender)) {
                 serverThread.sendMessage(message);
@@ -197,8 +334,14 @@ public class Server
         }
     }
 
-    public void runServer() throws ChatAppException
-    {
+    /**
+     * Envoie un message à un client spécifique.
+     * 
+     * @param message  le message à envoyer au client spécifique
+     * @param username le nom d'utilisateur du client spécifique
+     * @throws ChatAppException si une erreur survient lors de l'envoi du message
+     */
+    public void runServer() throws ChatAppException {
         try {
             System.out.println("[o] Serveur en écoute sur le port " + PORT
                     + " à l'adresse " + InetAddress.getLocalHost().getHostAddress());
@@ -223,8 +366,10 @@ public class Server
         }
     }
 
-    public void closeServer()
-    {
+    /**
+     * Ferme le serveur proprement.
+     */
+    public void closeServer() {
         isClosed = true;
 
         System.out.println("[*] Arrêt du serveur...");
@@ -233,11 +378,13 @@ public class Server
         System.out.println("[o] Serveur arrêté avec succès.");
     }
 
-    private static void printTitle()
-    {
+    /**
+     * Affiche le titre de l'application.
+     */
+    private static void printTitle() {
         String title = "▒█▀▀▀█ ▒█▀▀█ █▀▀█ █▀▀█ - Application Client-Serveur\n"
-                     + "░▀▀▀▄▄ ▒█▄▄▀ █▄▀█ ░░▀▄ - de Chat Multithreaded\n"
-                     + "▒█▄▄▄█ ▒█░▒█ █▄▄█ █▄▄█ - avec des Sockets en Java";
+                + "░▀▀▀▄▄ ▒█▄▄▀ █▄▀█ ░░▀▄ - de Chat Multithreaded\n"
+                + "▒█▄▄▄█ ▒█░▒█ █▄▄█ █▄▄█ - avec des Sockets en Java";
 
         String authors = "MOUDOUGANNANE Adhavane, NGUYEN Nam Khanh";
         String date = "2024-03-25";
@@ -246,7 +393,7 @@ public class Server
         String university = "Université de Technologie de Compiègne (UTC)";
 
         String server = "█▀ █▀▀ █▀█ █░█ █▀▀ █░█ █▀█ - Serveur\n"
-                      + "▄█ ██▄ █▀▄ ▀▄▀ ██▄ █▄█ █▀▄ - de Chat";
+                + "▄█ ██▄ █▀▄ ▀▄▀ ██▄ █▄█ █▀▄ - de Chat";
 
         System.out.println("\n" + title);
         System.out.println("\n" + authors);
@@ -257,10 +404,15 @@ public class Server
         System.out.println();
     }
 
-    public static void main(String[] args)
-    {
-        if (args.length < 1)
-        {
+    /**
+     * Le point d'entrée de l'application serveur.
+     * 
+     * @param args les arguments de la ligne de commande
+     *             - args[0]: le port sur lequel le serveur écoute les connexions
+     *             entrantes
+     */
+    public static void main(String[] args) {
+        if (args.length < 1) {
             System.out.println("Usage: java Server <port>");
 
             // The argument serves as a status code;
@@ -275,8 +427,7 @@ public class Server
             System.out.println("Argument invalide: l'argument <port> doit être un entier.");
             System.exit(1);
         }
-        if (port < 0 || port > 65535)
-        {
+        if (port < 0 || port > 65535) {
             System.out.println("Argument invalide: l'argument <port> doit être compris entre 0 et 65535.");
             System.exit(1);
         }
@@ -286,8 +437,7 @@ public class Server
         try {
             Server server = new Server(port);
             server.runServer();
-            if (!server.isClosed())
-            {
+            if (!server.isClosed()) {
                 server.closeServer();
 
                 System.out.println("\n\nMerci d'avoir utilisé notre application !");
