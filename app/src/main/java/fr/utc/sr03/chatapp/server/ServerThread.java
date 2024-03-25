@@ -309,6 +309,7 @@ public class ServerThread extends Thread {
                     + entry.getValue().getClientSocket().getInetAddress().getHostAddress() + ":"
                     + entry.getValue().getClientSocket().getPort() + ")");
         }
+        sendMessage("");
     }
 
     public void commandServer() throws ChatAppException {
