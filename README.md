@@ -68,18 +68,8 @@ L'application est basée sur une **architecture client-serveur**. Ci-dessous, no
    Inversement, le client peut recevoir des messages du *thread* du serveur associé grâce à son ***thread* de réception**.
 5. Les messages sont diffusés **à tous les autres clients connectés** par le serveur.
    De plus, le serveur peut avertir les clients lorsqu'un nouveau client se connecte et se déconnecte.
-   
-
-SCHEMA
-
-
 
 ![alt text](<imgs/schema3.png>)
-
--------------------------------------------------------------------------------------------------------------------------------
-
-
-
 
 Côté client :
 
@@ -425,7 +415,7 @@ Il est possible de lancer plusieurs clients en même temps. Il suffit de changer
 
 - Le client envoie un message.
 - Le client reçoit des messages des autres utilisateurs.
-- Les messages sont diffusés à tous les utilisateurs connectés, sauf à l'utilisateur qui a envoyé le message. // TODO
+- Les messages sont diffusés à tous les utilisateurs connectés.
 
 #### Cas d'utilisation 5 : Déconnexion d'un client
 
