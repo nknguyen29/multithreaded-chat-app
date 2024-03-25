@@ -140,76 +140,7 @@ Le serveur gère les pseudos, les messages et les déconnexions avec des threads
     }
 ```
 
-### Gestion des déconnexions
-
-Le client peut se déconnecter du serveur en envoyant un message de déconnexion. Dans ce cas, le serveur supprime le client de la liste des clients connectés, libère son pseudo, informe les autres clients de sa déconnexion et supprime le thread dédié au client.
-
-Dans l'autre sens i.e le serveur se déconnecte du client, pour l'instant, il n'existe pas de fonctionalité pour demander "gentiment" au client de se déconnecter du serveur ("bannir" un client depuis le terminal du serveur). La seule exception à gérer est donc si le serveur se déconnecte du client de manière soudaine (crash du serveur par exemple). Dans ce cas, le client doit afficher au terminal un message d'erreur et de se déconnecter.
-
-Lorsque le serveur se déconnecte de manière soudainement, le `MessageReceiver` thread du client est le premier à recevoir une exception. Le client peut donc gérer cette exception et se déconnecter du serveur.
-
-```java
-    public String receiveMessage() throws ChatAppException
-    {
-        try {
-            return in.readUTF();
-        } catch (SocketException e) {
-            if (e.getMessage().equals("Connection reset")) {
-                throw new ChatAppException("\033[2K\r[!] Connexion perdue avec le serveur\n"
-                        + "    Vérifiez que le serveur est toujours en ligne.");
-            } else {
-                throw new ChatAppException("[!] Erreur lors de la réception d'un message pour le client "
-                        + CLIENT.getHost() + ":" + CLIENT.getPort());
-            }
-        } catch (IOException e) {
-            throw new ChatAppException("[!] Erreur lors de la réception d'un message pour le client "
-                    + CLIENT.getHost() + ":" + CLIENT.getPort());
-        }
-    }
-```
-
-L'exception a donc été levée par `MessageReceiver`, ce thread fait appel à la méthode `closeClient()` de `Client` pour se déconnecte du serveur. Le `main()` de `Client` va finalement afficher le message de déconnexion à l'utilisateur au terminal.
-
-En plus, du côté serveur, nous avons implémenté un shutdownHook qui fait appel à méthode `closeServer()`, qui ferme les threads du serveur et le socket du serveur. Le shutdownHook est un thread qui s'exécute quand le serveur est arrêté (avec `CTRL+C` par exemple). L'idée est de pouvoir fermer le serveur proprement en utilisant `Ctrl+C` dans le terminal.
-
-```java
-    public void closeServer()
-    {
-        isClosed = true;
-
-        System.out.println("[*] Arrêt du serveur...");
-        closeServerThreads();
-        closeServerSocket();
-        System.out.println("[o] Serveur arrêté avec succès.");
-    }
-```
-
-Un autre souci était de gérer les déconnexions si le client se déconnecte sans envoyer de message de déconnexion. Notre solution consiste de gérer les exceptions dans ServerThread. Si le serveurThread reçoit une exception (notamment au niveau de la réception et émission de messages), il considère que le client s'est déconnecté et fait donc appel à `closeServerThread()` pour fermer le thread du client.
-
-```java
-    @Override
-    public void run()
-    {
-        try {
-            String username = askUsername();
-            String message = "";
-            do {
-                message = receiveMessage();
-                // ...
-                SERVER.broadcastMessage(username + "a dit" + message, this);
-            } while (!message.equals("!exit"));
-
-            System.out.println("Déconnexion de " + username);
-        } catch (ChatAppException e) {
-            System.out.println(e.getMessage());
-        } finally {
-            closeServerThread();
-        }
-    }
-
-```
-
-### Gestion des pseudos
+### Question 1 : Gestion des pseudos
 
 - Le client demande à l'utilisateur de choisir un pseudo.
   - Ce pseudo est envoyé au serveur pour vérification (unicité).
@@ -289,6 +220,81 @@ Côté serveur, pour communiquer à la méthode `replyUsername()` du client, le 
   - Si le pseudo est valide, elle l'ajoute à la liste des pseudos utilisés et renvoie le status true.
     - Pour cela, la classe `ServerThread` dispose de `sendStatus()` qui permet d'envoyer un status code au client, ainsi que `sendMessage()` qui permet d'envoyer des messages au client.
   - La méthode `addServerThreadByUsername()` ajoute le pseudo et le client à la dictionnaire des pseudos utilisés `serverThreadsByUsername`.
+
+### Question 2 : Gestion des déconnexions
+
+Le client peut se déconnecter du serveur en envoyant un message de déconnexion. Dans ce cas, le serveur supprime le client de la liste des clients connectés, libère son pseudo, informe les autres clients de sa déconnexion et supprime le thread dédié au client.
+
+Dans l'autre sens i.e le serveur se déconnecte du client, pour l'instant, il n'existe pas de fonctionalité pour demander "gentiment" au client de se déconnecter du serveur ("bannir" un client depuis le terminal du serveur). La seule exception à gérer est donc si le serveur se déconnecte du client de manière soudaine (crash du serveur par exemple). Dans ce cas, le client doit afficher au terminal un message d'erreur et de se déconnecter.
+
+Lorsque le serveur se déconnecte de manière soudainement, le `MessageReceiver` thread du client est le premier à recevoir une exception. Le client peut donc gérer cette exception et se déconnecter du serveur.
+
+```java
+    public String receiveMessage() throws ChatAppException
+    {
+        try {
+            return in.readUTF();
+        } catch (SocketException e) {
+            if (e.getMessage().equals("Connection reset")) {
+                throw new ChatAppException("\033[2K\r[!] Connexion perdue avec le serveur\n"
+                        + "    Vérifiez que le serveur est toujours en ligne.");
+            } else {
+                throw new ChatAppException("[!] Erreur lors de la réception d'un message pour le client "
+                        + CLIENT.getHost() + ":" + CLIENT.getPort());
+            }
+        } catch (IOException e) {
+            throw new ChatAppException("[!] Erreur lors de la réception d'un message pour le client "
+                    + CLIENT.getHost() + ":" + CLIENT.getPort());
+        }
+    }
+```
+
+L'exception a donc été levée par `MessageReceiver`, ce thread fait appel à la méthode `closeClient()` de `Client` pour se déconnecte du serveur. Le `main()` de `Client` va finalement afficher le message de déconnexion à l'utilisateur au terminal.
+
+En plus, du côté serveur, nous avons implémenté un shutdownHook qui fait appel à méthode `closeServer()`, qui ferme les threads du serveur et le socket du serveur. Le shutdownHook est un thread qui s'exécute quand le serveur est arrêté (avec `CTRL+C` par exemple). L'idée est de pouvoir fermer le serveur proprement en utilisant `Ctrl+C` dans le terminal.
+
+```java
+    public void closeServer()
+    {
+        isClosed = true;
+
+        System.out.println("[*] Arrêt du serveur...");
+        closeServerThreads();
+        closeServerSocket();
+        System.out.println("[o] Serveur arrêté avec succès.");
+    }
+```
+
+Un autre souci était de gérer les déconnexions si le client se déconnecte sans envoyer de message de déconnexion. Notre solution consiste de gérer les exceptions dans ServerThread. Si le serveurThread reçoit une exception (notamment au niveau de la réception et émission de messages), il considère que le client s'est déconnecté et fait donc appel à `closeServerThread()` pour fermer le thread du client.
+
+```java
+    @Override
+    public void run()
+    {
+        try {
+            String username = askUsername();
+            String message = "";
+            do {
+                message = receiveMessage();
+                // ...
+                SERVER.broadcastMessage(username + "a dit" + message, this);
+            } while (!message.equals("!exit"));
+
+            System.out.println("Déconnexion de " + username);
+        } catch (ChatAppException e) {
+            System.out.println(e.getMessage());
+        } finally {
+            closeServerThread();
+        }
+    }
+
+```
+
+### Gestion des exceptions
+
+Pour les exceptions, nous avons fait une classe `ChatAppException` qui hérite de `Exception`. Cette classe permet de gérer les exceptions personnalisées pour notre application de chat.
+
+Pour l'instant, les exceptions qui se produisent lors de déroulement de l'application sont gérées par les threads `MessageSender` et `MessageReceiver` du côté client, et par les threads `ServerThread` du côté serveur. Les exceptions sont attrapées, gérées et affichés au terminal en français pour l'utilisateur.
 
 ### Réflexions
 
