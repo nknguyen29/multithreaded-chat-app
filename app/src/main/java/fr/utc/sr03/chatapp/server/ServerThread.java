@@ -5,6 +5,9 @@ import java.net.*;
 
 import fr.utc.sr03.chatapp.ChatAppException;
 
+/**
+ * Represents a server thread that handles communication with a client.
+ */
 public class ServerThread extends Thread
 {
     private final Server SERVER;
@@ -215,7 +218,8 @@ public class ServerThread extends Thread
 
             System.out.println("[*] Déconnexion de " + username);
         } catch (ChatAppException e) {
-            System.out.println(e.getMessage());
+            System.out.println("[!] Arrêt du ServerThread pour " + CLIENT_SOCKET.getInetAddress().getHostAddress()
+                + ":" + CLIENT_SOCKET.getPort() + " car une exception a été levée: " + e.getMessage()); 
         } finally {
             closeServerThread();
         }

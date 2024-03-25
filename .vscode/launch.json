@@ -19,13 +19,6 @@
         },
         {
             "type": "java",
-            "name": "App",
-            "request": "launch",
-            "mainClass": "fr.utc.sr03.chatapp.App",
-            "projectName": "app"
-        },
-        {
-            "type": "java",
             "name": "Client",
             "request": "launch",
             "mainClass": "fr.utc.sr03.chatapp.client.Client",

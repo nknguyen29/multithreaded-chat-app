@@ -6,6 +6,9 @@ import java.util.*;
 
 import fr.utc.sr03.chatapp.ChatAppException;
 
+/**
+ * The `MessageSender` class is a thread responsible for sending messages to the server.
+ */
 public class MessageSender extends Thread
 {
     private final Client CLIENT;

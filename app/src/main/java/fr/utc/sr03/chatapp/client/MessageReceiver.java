@@ -5,6 +5,10 @@ import java.net.*;
 
 import fr.utc.sr03.chatapp.ChatAppException;
 
+/**
+ * The MessageReceiver class is a thread that receives messages from the server for a client.
+ * It reads messages from the input stream and prints them to the console.
+ */
 public class MessageReceiver extends Thread
 {
     private final Client CLIENT;

@@ -6,6 +6,23 @@ import java.util.*;
 
 import fr.utc.sr03.chatapp.ChatAppException;
 
+/**
+ * The `Server` class is a chat server that listens for incoming connections
+ * from clients and manages the communication between them.
+ * 
+ * It provides methods to start and stop the server, manage server threads, and handle
+ * client connections.
+ * 
+ * The server is multithreaded, allowing multiple clients to connect and communicate
+ * simultaneously.
+ * 
+ * @param PORT The port number on which the server listens for incoming connections.
+ * @param serverSocket The server socket used to accept client connections.
+ * @param serverThreads A set of server threads representing connected clients.
+ * @param serverThreadsByUsername A map of server threads indexed by client usernames.
+ * @param isClosed A flag indicating whether the server is closed or not.
+ * @param shutdownHook A thread that is executed when the server is shut down.
+ */
 public class Server
 {
     private final int PORT;

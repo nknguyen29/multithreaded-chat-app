@@ -6,6 +6,20 @@ import java.util.Scanner;
 
 import fr.utc.sr03.chatapp.ChatAppException;
 
+/**
+ * The `Client` class establishes a connection with the server, 
+ * sends and receives messages using the `MessageSender` and `MessageReceiver` threads,
+ * and send the client's username to the server for validation.
+ * 
+ * @param HOST the hostname of the server
+ * @param PORT the port number of the server
+ * @param clientSocket the client's socket
+ * @param messageReceiver the message receiver thread
+ * @param messageSender the message sender thread
+ * @param username the client's username
+ * @param scanner the scanner ²to read user input
+ * @param isClosed the flag to indicate if the client is closed
+ */
 public class Client 
 {
     private final String HOST;
