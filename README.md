@@ -74,10 +74,7 @@ SCHEMA
 
 
 
-
-
-
-
+![alt text](<imgs/schema3.png>)
 
 -------------------------------------------------------------------------------------------------------------------------------
 
@@ -150,7 +147,13 @@ Le serveur accepte les connexions des clients (avec la méthode `accept()`) et l
     }
 ```
 
-Le client se connecte au serveur et lance deux *thread*s : un pour envoyer des messages et un pour recevoir des messages. Avant de commencer à envoyer et recevoir des messages, le client doit d'abord choisir un pseudo unique. Pour cela, la méthode `replyUsername()` est appelée dans `runClient()`.
+![alt text](<imgs/schema.png>)
+
+Le client se connecte au serveur et lance deux *thread*s : un pour envoyer des messages et un pour recevoir des messages. 
+
+![alt text](<imgs/schema2.png>)
+
+Avant de commencer à envoyer et recevoir des messages, le client doit d'abord choisir un pseudo unique. Pour cela, la méthode `replyUsername()` est appelée dans `runClient()`.
 
 ```java
 
@@ -162,6 +165,8 @@ Le client se connecte au serveur et lance deux *thread*s : un pour envoyer des m
         messageSender.start();
     }
 ```
+
+
 
 Le serveur gère les pseudos, les messages et les déconnexions avec des *thread*s `Server*Thread*`:
 
