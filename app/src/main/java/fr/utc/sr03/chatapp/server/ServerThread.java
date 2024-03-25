@@ -308,7 +308,8 @@ public class ServerThread extends Thread {
                 System.out.println(
                         "[o] Message reçu de " + username + ": <" + message.substring(0, Math.min(10, message.length()))
                                 + (message.length() > 10 ? "..." : "") + ">");
-                SERVER.broadcastMessage("[" + username + "] " + message, this);
+                SERVER.broadcastMessage("[ " + username + " ] " + message, this);
+                sendMessage("[ " + username + " (moi) ] " + message);
             } while (!message.equals("!exit") && !message.equals("exit"));
 
             System.out.println("[*] Déconnexion de " + username);
