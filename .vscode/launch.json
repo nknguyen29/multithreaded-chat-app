@@ -6,13 +6,6 @@
     "configurations": [
         {
             "type": "java",
-            "name": "Test",
-            "request": "launch",
-            "mainClass": "fr.utc.sr03.chatapp.Test",
-            "projectName": "app"
-        },
-        {
-            "type": "java",
             "name": "Current File",
             "request": "launch",
             "mainClass": "${file}"
