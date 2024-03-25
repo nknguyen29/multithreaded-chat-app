@@ -123,16 +123,15 @@ public class ServerThread extends Thread
                 + CLIENT_SOCKET.getPort() + " fermé avec succès.");
     }
 
-    public void sendMessage(String message)
+    public void sendMessage(String message) throws ChatAppException
     {
         try {
             out.writeUTF(message);
             out.flush();
         } catch (IOException e) {
-            System.out.println("[!] Erreur lors de l'envoi du message: <"
+            throw new ChatAppException("[!] Erreur lors de l'envoi du message: <"
                     + message.substring(0, Math.min(10, message.length())) + (message.length() > 10 ? "..." : "")
                     + "> au client " + CLIENT_SOCKET.getInetAddress().getHostAddress() + ":" + CLIENT_SOCKET.getPort());
-            closeServerThread();
         }
     }
 
@@ -218,8 +217,11 @@ public class ServerThread extends Thread
 
             System.out.println("[*] Déconnexion de " + username);
         } catch (ChatAppException e) {
-            System.out.println("[!] Arrêt du ServerThread pour " + CLIENT_SOCKET.getInetAddress().getHostAddress()
-                + ":" + CLIENT_SOCKET.getPort() + " car une exception a été levée: " + e.getMessage()); 
+            System.out.println(e.getMessage()); 
+
+            // For debugging purposes
+            // System.out.println("[!] Arrêt du ServerThread pour " + CLIENT_SOCKET.getInetAddress().getHostAddress()
+            //     + ":" + CLIENT_SOCKET.getPort() + " car une exception a été levée: " + e.getMessage()); 
         } finally {
             closeServerThread();
         }

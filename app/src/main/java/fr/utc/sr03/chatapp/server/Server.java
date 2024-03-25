@@ -198,14 +198,14 @@ public class Server
         this.shutdownHook = shutdownHook;
     }
 
-    public void broadcastMessage(String message)
+    public void broadcastMessage(String message) throws ChatAppException
     {
         for (ServerThread serverThread : serverThreads) {
             serverThread.sendMessage(message);
         }
     }
 
-    public void broadcastMessage(String message, ServerThread sender)
+    public void broadcastMessage(String message, ServerThread sender) throws ChatAppException
     {
         for (ServerThread serverThread : serverThreads) {
             if (!serverThread.equals(sender)) {
