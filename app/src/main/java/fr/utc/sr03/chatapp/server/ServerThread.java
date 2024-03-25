@@ -85,7 +85,7 @@ public class ServerThread extends Thread {
      */
     public void closeClientSocket() {
         System.out.println("[*] Fermeture du socket client " + CLIENT_SOCKET.getInetAddress().getHostAddress() + ":"
-                + CLIENT_SOCKET.getPort() + "connecté au thread serveur...");
+                + CLIENT_SOCKET.getPort() + " connecté au thread serveur...");
         try {
             if (CLIENT_SOCKET != null)
                 CLIENT_SOCKET.close();
@@ -277,6 +277,9 @@ public class ServerThread extends Thread {
             } else if (username.isEmpty()) {
                 sendMessage("[!] Le nom d'utilisateur ne peut pas être vide.");
                 sendStatus(false);
+            } else if (username.startsWith("!")) {
+                sendMessage("[!] Le nom d'utilisateur ne peut pas commencer par '!'.");
+                sendStatus(false);
             } else {
                 isUsernameValid = true;
             }
@@ -297,6 +300,7 @@ public class ServerThread extends Thread {
     public void run() {
         try {
             String username = askUsername();
+            SERVER.broadcastMessage("\n       [-] " + username + " a rejoint le chat [-]\n");
 
             String message = "";
             do {
@@ -308,6 +312,7 @@ public class ServerThread extends Thread {
             } while (!message.equals("!exit") && !message.equals("exit"));
 
             System.out.println("[*] Déconnexion de " + username);
+            SERVER.broadcastMessage("\n       [-] " + username + " s'est déconnecté [-]\n");
         } catch (ChatAppException e) {
             System.out.println(e.getMessage());
 
