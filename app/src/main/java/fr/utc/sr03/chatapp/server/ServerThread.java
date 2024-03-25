@@ -60,7 +60,85 @@ public class ServerThread extends Thread {
                             + clientSocket.getInetAddress().getHostAddress() + ":" + clientSocket.getPort());
             closeServerThread();
         }
-    }
+
+    //     COMMANDS.add(new HashMap<String, ArrayList<String>>() {{
+    //         put("commands", new ArrayList<String>() {{
+    //             add("help");
+    //             add("h");
+    //         }});
+    //         put("parameters", new ArrayList<String>());
+    //         put("description", new ArrayList<String>() {{
+    //             add("Afficher la liste des commandes disponibles");
+    //         }});
+    //         put("methodName", new ArrayList<String>() {{
+    //             add("commandHelp");
+    //         }});
+    //     }});
+    //     COMMANDS.add(new HashMap<String, ArrayList<String>>() {{
+    //         put("commands", new ArrayList<String>() {{
+    //             add("server");
+    //             add("serverinfo");
+    //             add("info");
+    //         }});
+    //         put("parameters", new ArrayList<String>());
+    //         put("description", new ArrayList<String>() {{
+    //             add("Afficher les informations du serveur");
+    //         }});
+    //         put("methodName", new ArrayList<String>() {{
+    //             add("commandServer");
+    //         }});
+    //     }});
+    //     COMMANDS.add(new HashMap<String, ArrayList<String>>() {{
+    //         put("commands", new ArrayList<String>() {{
+    //             add("users");
+    //         }});
+    //         put("parameters", new ArrayList<String>());
+    //         put("description", new ArrayList<String>() {{
+    //             add("Afficher la liste des utilisateurs connectés");
+    //         }});
+    //         put("methodName", new ArrayList<String>() {{
+    //             add("commandUsers");
+    //         }});
+    //     }});
+    //     COMMANDS.add(new HashMap<String, ArrayList<String>>() {{
+    //         put("commands", new ArrayList<String>() {{
+    //             add("private");
+    //             add("p");
+    //             add("dm");
+    //             add("@");
+    //         }});
+    //         put("parameters", new ArrayList<String>() {{
+    //             add("<utilisateur>");
+    //             add("<message>");
+    //         }});
+    //         put("description", new ArrayList<String>() {{
+    //             add("Envoyer un message privé à un utilisateur");
+    //         }});
+    //         put("methodName", new ArrayList<String>() {{
+    //             add("commandPrivate");
+    //         }});
+    //     }});
+    //     COMMANDS.add(new HashMap<String, ArrayList<String>>() {{
+    //         put("commands", new ArrayList<String>() {{
+    //             add("exit");
+    //             add("quit");
+    //             add("q");
+    //             add("bye");
+    //             add("logout");
+    //             add("disconnect");
+    //             add("close");
+    //             add("stop");
+    //             add("kill");
+    //         }});
+    //         put("parameters", new ArrayList<String>());
+    //         put("description", new ArrayList<String>() {{
+    //             add("Déconnecter le client");
+    //         }});
+    //         put("methodName", new ArrayList<String>() {{
+    //             add("commandExit");
+    //         }});
+    //     }});
+    // }
 
     /**
      * Retourne le serveur associé à ce thread serveur.
@@ -293,6 +371,34 @@ public class ServerThread extends Thread {
         return username;
     }
 
+    // public void commandHelp()
+    // {
+    //     sendMessage("\n[>] Liste des commandes disponibles:\n");
+    //     for (HashMap<String, ArrayList<String>> command : COMMANDS) {
+    //         sendMessage("    - " + String.join(", ", command.get("commands")) + " "
+    //                 + String.join(" ", command.get("parameters")) + "\n"
+    //                 + "        " + String.join("\n        ", command.get("description")));
+    //     }
+    // }
+
+    // public void commandUsers()
+    // {
+    //     sendMessage("\n[>] Liste des utilisateurs connectés:\n");
+    //     for (Map.Entry<String, ServerThread> entry : SERVER.getServerThreadsByUsername().entrySet()) {
+    //         sendMessage("    - " + entry.getKey() + "("
+    //                 + entry.getValue().getClientSocket().getInetAddress().getHostAddress() + ":"
+    //                 + entry.getValue().getClientSocket().getPort() + ")");
+    //     }
+    // }
+
+    // public void commandServer()
+    // {
+    //     sendMessage("\n[>] Informations du serveur:\n"
+    //             + "    - Adresse IP: " + SERVER.getServerSocket().getInetAddress().getHostAddress() + "\n"
+    //             + "    - Port: " + SERVER.getServerSocket().getLocalPort() + "\n"
+    //             + "    - Nombre de clients connectés: " + SERVER.getServerThreads().size() + "\n");
+    // }
+
     /**
      * Exécute le thread serveur.
      */
@@ -308,9 +414,38 @@ public class ServerThread extends Thread {
                 System.out.println(
                         "[o] Message reçu de " + username + ": <" + message.substring(0, Math.min(10, message.length()))
                                 + (message.length() > 10 ? "..." : "") + ">");
-                SERVER.broadcastMessage("[ " + username + " ] " + message, this);
-                sendMessage("[ " + username + " (moi) ] " + message);
-            } while (!message.equals("!exit") && !message.equals("exit"));
+
+                if (message.trim().startsWith("!")) {
+                    String[] messageParts = message.substring(1).trim().split("\\s+", 2);
+                    for (HashMap<String, ArrayList<String>> command : COMMANDS) {
+                        if (command.get("commands").contains(messageParts[0])) {
+                            if (command.get("parameters").size() == messageParts.length - 1) {
+                                if (messageParts.length == 1) {
+                                    try {
+                                        Method method = this.getClass().getMethod(command.get("methodName").get(0));
+                                        method.invoke(this);
+                                    } catch (Exception e) {
+                                        System.out.println("[!] Erreur lors de l'exécution de la commande " + messageParts[0]);
+                                    }
+                                } else {
+                                    try {
+                                        Method method = this.getClass().getMethod(command.get("methodName").get(0), String[].class);
+                                        method.invoke(this, (Object) messageParts);
+                                    } catch (Exception e) {
+                                        System.out.println("[!] Erreur lors de l'exécution de la commande " + messageParts[0]);
+                                    }
+                                }
+                            } else {
+                                sendMessage("[!] Commande " + messageParts[0] + " incorrecte. Utilisez " + messageParts[0]
+                                        + " avec les paramètres suivants:");
+                                sendMessage("    " + String.join(" ", command.get("parameters")));
+                            }
+                        }
+                    }
+                } else {
+                    SERVER.broadcastMessage("[ " + username + " ] " + message, this);
+                }
+            } while (!message.equals("!exit"));
 
             System.out.println("[*] Déconnexion de " + username);
             SERVER.broadcastMessage("\n       [-] " + username + " s'est déconnecté [-]\n");
