@@ -1,9 +1,9 @@
-# `SR03` - Application de chat multi*thread* en Java
+# `SR03` - Application de chat *multithread* en Java
 
 ```text
 Devoir 1 .... :
 .... Application Client-Serveur
-.... de Chat Multithreadée
+.... de Chat *Multithreadée*
 .... avec des Sockets en Java
 
 Date ............ : 2024-03-25
@@ -81,19 +81,19 @@ L'application est basée sur une **architecture client-serveur**. Ci-dessous, no
   - Cette classe contient la méthode `runClient()`.
     - Cette méthode essaie d'abord de gérer le pseudo (avec `attemptSetUserName`, la méthode demande à l'utilisateur de choisir un pseudo, envoie le pseudo au serveur, attend la confirmation du serveur et demande à l'utilisasteur de choisir un autre pseudo si nécessaire).
     - Puis, `runClient()` lance les méthodes `messageSender()` et `messageReceiver()` pour lancer les *thread*s capable d'envoyer et de recevoir des messages.
-- `MessageSender.java` : un *thread* disponsant d'un `DataOutputStream` crée à partir du socket de Client, qui envoie les messages au serveur.
-- `MessageReceiver.java` : un *thread* disponsant d'un `DataInputStream` crée à partir du socket de Client, qui reçoit les messages du serveur.
+- `MessageSender.java` : un *thread* disposant d'un `DataOutputStream` crée à partir du socket de Client, qui envoie les messages au serveur.
+- `MessageReceiver.java` : un *thread* disposant d'un `DataInputStream` crée à partir du socket de Client, qui reçoit les messages du serveur.
 - `main` : la méthode principale qui crée une instance de `Client` et lance la méthode `runClient()`. **Cette méthode vérifie d'abord si les arguments de la ligne de commande sont corrects (nom d'hôte et port).**
 
 #### Coté serveur
 
 - `Server.java` - la classe principale du côté serveur
-  - Le constructeur de la classe `Server` crée un ServerSocket pour accepter les connexions des clients. Ce ServerSocket sera utilisé par les *thread*s `ServerThread`.
+  - Le constructeur de la classe `Server` crée un `ServerSocket` pour accepter les connexions des clients. Ce `ServerSocket` sera utilisé par les *threads* `ServerThread`.
   - Cette classe contient la méthode `runServer()`.
     - Cette méthode lance un *thread* pour chaque client qui se connecte au serveur.
 - `ServerThread.java` : un *thread* capable de :
   - vérifier l'unicité du pseudo avec une liste des pseudos qui sont en cours d'être utilisés (en appelant la méthode du serveur `SERVER.handleNewUser()`) ;
-  - ajouter le client à la liste des clients connectés;
+  - ajouter le client à la liste des clients connectés ;
   - recevoir les messages d'un client avec un `DataInputStream` ;
   - diffuser les messages d'un client à tous les autres clients (en appelant la méthode du serveur `SERVER.broadcastMessage()`, utilisant un DataOutputStream pour chaque client connecté) ;
   - gérer les commandes de déconnexion ;
@@ -102,7 +102,7 @@ L'application est basée sur une **architecture client-serveur**. Ci-dessous, no
 
 ### Objectifs et cas d'utilisation théoriques
 
-L'objectif de ce projet, en plus de valider les compétences en Java, est de comprendre le fonctionnement d'une application client-serveur multithreadée. Il s'agit de mettre en pratique les notions de sockets, de *threads*, de gestion des erreurs et exceptions.
+L'objectif de ce projet, en plus de valider les compétences en Java, est de comprendre le fonctionnement d'une application client-serveur *multithreadée*. Il s'agit de mettre en pratique les notions de sockets, de *threads*, de gestion des erreurs et des exceptions.
 
 Les cas d'utilisation théoriques sont les suivants :
 
@@ -238,7 +238,7 @@ Pour communiquer à la méthode `replyUsername()` du client, le serveur dispose 
     public String askUsername() throws ChatAppException
     {
         String username = "";
-        sendMessage("\nVeuillez entrer un nom d'utilisateur: ");
+        sendMessage("Veuillez entrer un nom d'utilisateur: ");
         boolean isUsernameValid = false;
 
         do {
@@ -273,7 +273,7 @@ Pour communiquer à la méthode `replyUsername()` du client, le serveur dispose 
 
 Le client peut se déconnecter du serveur en envoyant un message de déconnexion. Dans ce cas, le serveur **supprime le client de la liste des clients connectés**, **libère son pseudo**, **informe les autres clients de sa déconnexion** et supprime le *thread* dédié au client.
 
-Dans l'autre sens i.e le serveur se déconnecte du client, pour l'instant, il n'existe pas de fonctionalité pour demander "gentiment" au client de se déconnecter du serveur ("bannir" un client depuis le terminal du serveur). La seule exception à gérer est donc si le serveur se déconnecte du client de manière soudaine (crash du serveur par exemple). Dans ce cas, le client doit afficher au terminal un message d'erreur et de se déconnecter.
+Dans l'autre sens i.e. le serveur se déconnecte du client, pour l'instant, il n'existe pas de fonctionnalité pour demander "gentiment" au client de se déconnecter du serveur ("bannir" un client depuis le terminal du serveur). La seule exception à gérer est donc si le serveur se déconnecte du client de manière soudaine (crash du serveur par exemple). Dans ce cas, le client doit afficher au terminal un message d'erreur et de se déconnecter.
 
 Lorsque le serveur se déconnecte de manière soudainement, le `MessageReceiver` *thread* du client est le premier à recevoir une exception. Le client peut donc gérer cette exception et se déconnecter du serveur.
 
@@ -297,7 +297,7 @@ Lorsque le serveur se déconnecte de manière soudainement, le `MessageReceiver`
     }
 ```
 
-L'exception a donc été levée par `MessageReceiver`, ce *thread* fait appel à la méthode `closeClient()` de `Client` pour se déconnecte du serveur. Le `main()` de `Client` va finalement afficher le message de déconnexion à l'utilisateur au terminal.
+L'exception a donc été levée par `MessageReceiver`, ce *thread* fait appel à la méthode `closeClient()` de `Client` pour se déconnecter du serveur. Le `main()` de `Client` va finalement afficher le message de déconnexion à l'utilisateur au terminal.
 
 En plus, du côté serveur, nous avons implémenté un *shutdown hook* qui fait appel à méthode `closeServer()`, qui ferme les *thread*s du serveur et le socket du serveur. Le *shutdown hook* est un *thread* qui s'exécute quand le serveur est arrêté (avec `CTRL+C` par exemple). L'idée est de pouvoir fermer le serveur proprement en utilisant `Ctrl+C` dans le terminal.
 
@@ -348,20 +348,20 @@ Pour l'instant, les exceptions qui se produisent lors de déroulement de l'appli
 #### Comment gérer les confirmations du serveur ?
 
 - Pour l'instant, le serveur envoie un message de confirmation au client pour lui dire si le pseudo est accepté. Le client attend ce message pour savoir s'il doit demander à l'utilisateur de choisir un autre pseudo.
-  - Nous avons pensé à utiliser des codes de retour (ex: 200 pour OK, 400 pour KO) pour gérer les confirmations du serveur. Cela permettrait de ne pas envoyer de message de confirmation, mais d'envoyer un code de retour. Cela pourrait être plus rapide et plus efficace.
+  - Nous avons pensé à utiliser des codes de retour (par exemple `200` pour `"OK"`, `400` pour `"KO"`) pour gérer les confirmations du serveur. Cela permettrait de ne pas envoyer de message de confirmation, mais d'envoyer un code de retour. Cela pourrait être plus rapide et plus efficace.
   - Une autre solution est à utiliser des exceptions pour gérer les erreurs et les confirmations du serveur. Cela permettrait de ne pas envoyer de message de confirmation, mais de simplement envoyer une exception.
 - Au début, **nous avons envisagé d'implémenter le serveur en *Singleton***, pour pouvoir utiliser sa méthode de vérification directement depuis le code client.
   - Dans ce cas, le client lance la méthode `SERVER.isUsernameTaken()` pour vérifier le pseudo, puis décider lui-même si le pseudo est accepté ou non. Cela permettrait de ne pas envoyer de message de confirmation.
   - Cependant, cela pourrait poser des problèmes, notamment **en termes de sécurité**. En effet, il pourrait être possible de manipuler le client pour ajouter des clients sans vérifier l'unicité du pseudo. Comme mentionné ci-dessus, le client décide lui-même si le pseudo est accepté ou non.
-  - Dans un scénario réel i.e lors du déploiment, le serveur sera tourné sur une machine de confiance, mais le programme client sera donné aux utilisateurs. Dans ce cas, il n'est pas possible de faire totalement confiance au client.
+  - Dans un scénario réel, i.e. lors du déploiement, le serveur sera tourné sur une machine de confiance, mais le programme client sera donné aux utilisateurs. Dans ce cas, il n'est pas possible de faire totalement confiance au client.
 
 ## Scénarios d'installation et d'utilisation
 
 ### Installation et lancement du projet
 
-Le projet se trouve sur GitLab à l'adresse suivante : [https://gitlab.utc.fr/amoudoug/sr03-multi*thread*ed-chat-app](https://gitlab.utc.fr/amoudoug/sr03-multi*thread*ed-chat-app).
+Le projet se trouve sur GitLab à l'adresse suivante : [https://gitlab.utc.fr/amoudoug/sr03-multithreaded-chat-app](https://gitlab.utc.fr/amoudoug/sr03-multi*thread*ed-chat-app).
 
-Il faut cloner le projet sur la machine locale, puis ouvrir le projet dans un IDE (par exemple VS Code, IntelliJ IDEA, Eclipse, etc).
+Il faut cloner le projet sur la machine locale, puis ouvrir le projet dans un IDE (par exemple VS Code, IntelliJ IDEA, Eclipse, etc.).
 
 ```bash
 git clone https://gitlab.utc.fr/amoudoug/sr03-multi*thread*ed-chat-app.git
@@ -377,13 +377,13 @@ Le port par défaut utilisé est `8080`, `localhost`. Ouvrez le répertoire dans
 
 <u>Lancement du serveur</u>
 
-Puis, lancez un ou plusieurs clients. Il est également possible d'utiliser le bouton *Run* en haut à droite sur le fichier `Client.java` et `Server.java` pour lancer le serveur et les clients directement. Assurez vous d'être sur le bon fichier avant de cliquer sur *Run* (`Client.java` pour lancer un client et `Server.java` pour lancer le serveur).
+Puis, lancez un ou plusieurs clients. Il est également possible d'utiliser le bouton *Run* en haut à droite sur le fichier `Client.java` et `Server.java` pour lancer le serveur et les clients directement. Assurez-vous d'être sur le bon fichier avant de cliquer sur *Run* (`Client.java` pour lancer un client et `Server.java` pour lancer le serveur).
 
 <img src="imgs/image-2.png" alt="Lancement du client" width="600"/>
 
 <u>Lancement du client</u>
 
-Il est possible de lancer plusieurs clients en même temps. Il suffit de changer les terminals dans VS Code pour voir les messages envoyés et reçus par chaque client. Le changement de terminal se fait en cliquant sur les onglets en bas à gauche de l'écran.
+Il est possible de lancer plusieurs clients en même temps. Il suffit de changer les terminaux dans VS Code pour voir les messages envoyés et reçus par chaque client. Le changement de terminal se fait en cliquant sur les onglets en bas à gauche de l'écran.
 
 <img src="imgs/image-3.png" alt="Lancement de plusieurs clients" width="600"/>
 
@@ -391,7 +391,7 @@ Il est possible de lancer plusieurs clients en même temps. Il suffit de changer
 
 #### IntelliJ IDEA
 
-Si vous utilisez un autre IDE, il faudra adapter le launch configuration pour pouvoir fournir les arguments nécessaires. Le serveur prends en argument le numéro de port sur lequel il doit écouter. Les clients prennent en argument le nom d'hôte et le numéro de port du serveur auquel ils doivent se connecter.
+Si vous utilisez un autre IDE, il faudra adapter la *launch configuration* pour pouvoir fournir les arguments nécessaires. Le serveur prend en arguments le numéro de port sur lequel il doit écouter. Les clients prennent en argument le nom d'hôte et le numéro de port du serveur auquel ils doivent se connecter.
 
 Dans IntellJ IDEA, il faut ajouter les arguments dans les configurations de lancement du serveur et des clients, comme présente dans la capture d'écran ci-dessous. Assurez-vous de bien sélectionner `-cp app`.
 
@@ -517,7 +517,7 @@ Ce sont des commandes supplémentaires qui permettent aux utilisateurs d'obtenir
 
 Pour l'instant, l'application fonctionne correctement. Les clients peuvent **se connecter** au serveur, **envoyer et recevoir des messages**. Le serveur gère les connexions des clients, les pseudos, les messages et les déconnexions. Les **erreurs et exceptions** sont gérées et affichées au terminal en français. Le serveur et le client peuvent être arrêté proprement avec des messages ou avec `Ctrl+C`, et les **déconnexions soudaines** sont également gérées.
 
-En termes d'améliorations futures, il existe des fonctionalités supplémentaires à envisager (hors du cadre de projet), notamment en terme de gestion d'utilisateurs (bannir un client depuis le terminal du serveur par exemple), ou encore une fonctionalité pour envoyer des messages privés à un utilisateur spécifique.
+En termes d'améliorations futures, il existe des fonctionnalités supplémentaires à envisager (hors du cadre de projet), notamment en termes de gestion d'utilisateurs (bannir un client depuis le terminal du serveur par exemple), ou encore une fonctionnalité pour envoyer des messages privés à un utilisateur spécifique.
 
 ## Auteurs
 
